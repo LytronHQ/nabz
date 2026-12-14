@@ -2,6 +2,13 @@
 
 Notable changes to nabz. Newest first.
 
+## v0.14.1
+
+_2026-12-14_
+
+- **Visit counts without cookies** — public pages now count visits with Cloudflare Web Analytics. Status pages, signed-in pages and ping addresses are not counted.
+- **Smoother payment** — the payment page already has your email address, and the message after paying says what actually happened.
+
 ## v0.14.0
 
 _2026-12-14_

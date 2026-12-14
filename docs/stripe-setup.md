@@ -223,3 +223,8 @@ signing secret, live restricted key), then deploy with `BILLING_PREVIEW_EMAILS` 
 the owner's address and make one real purchase and refund. Opening Pro to everyone is
 then a release that sets `PRO_ON_SALE = true` — the owner's decision, like every
 production release.
+
+**Before** the deploy with live keys, cancel every sandbox subscription bought on that
+environment **immediately** (not at period end), while it still runs on the sandbox
+keys, so the webhook marks its row canceled. A row left `active` can never be updated
+again: the account stays on Pro unpaid and Checkout refuses it (#757).

@@ -5,3 +5,6 @@ deploy/billing_env_check_test.sh:stripe-access-token:30
 deploy/billing_env_check_test.sh:stripe-access-token:32
 deploy/billing_env_check_test.sh:stripe-access-token:33
 deploy/billing_env_check_test.sh:stripe-access-token:35
+# nabz.sh Web Analytics site token (#731): public, sent in every public page.
+app/wrangler.toml:generic-api-key:64
+scripts/build-snapshot.sh:generic-api-key:128

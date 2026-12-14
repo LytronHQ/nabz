@@ -82,7 +82,12 @@
 			case 'paid':
 				return {
 					ok: true,
-					text: 'Thank you. Your payment went through; Pro starts as soon as Stripe confirms it, usually within a minute.'
+					// The webhook often beats the redirect back: do not promise a plan
+					// the card above already shows.
+					text:
+						plan.planId === 'pro'
+							? 'Thank you. Your payment went through and you are on Pro.'
+							: 'Thank you. Your payment went through; Pro starts as soon as Stripe confirms it, usually within a minute.'
 				};
 			case 'cancelled':
 				return { ok: true, text: 'Checkout was cancelled. Nothing was charged.' };

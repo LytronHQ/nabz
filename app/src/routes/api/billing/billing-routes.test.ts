@@ -14,6 +14,7 @@ const env = vi.hoisted(() => ({
 	STRIPE_API_BASE: '',
 	BILLING_PREVIEW_EMAILS: ''
 }));
+import { StripeError } from '#lib/server/billing/stripe.js';
 vi.mock('$app/env/private', () => env);
 
 const applied = vi.hoisted(() => vi.fn());
@@ -202,6 +203,26 @@ describe('checkout', () => {
 		}
 	);
 
+	// A sandbox purchase's id after the switch to live keys: nothing bills it.
+	it.each([
+		[404, 'https://checkout.stripe.com/x'],
+		[500, '/account?billing=failed#plan']
+	])('a subscription Stripe answers %i for', async (status, to) => {
+		configure();
+		env.BILLING_PREVIEW_EMAILS = '@example.com';
+		store.subscriptionForUser.mockResolvedValue({
+			id: 'r',
+			user: 'u',
+			plan: 'pro',
+			status: 'canceled',
+			source: 'stripe',
+			stripe_subscription_id: 'sub_test'
+		});
+		live.mockRejectedValue(new StripeError(status, '/v1/subscriptions/sub_test', 'no'));
+		sessions.checkout.mockResolvedValue({ url: 'https://checkout.stripe.com/x' });
+		expect(await redirectOf(call(user()))).toBe(to);
+	});
+
 	it('an ended subscription can be bought again', async () => {
 		configure();
 		env.BILLING_PREVIEW_EMAILS = '@example.com';
@@ -237,6 +258,7 @@ describe('checkout', () => {
 		expect(sessions.checkout).toHaveBeenCalledOnce();
 		expect(sessions.checkout.mock.calls[0][1]).toMatchObject({
 			userId: 'user00000000001',
+			email: 'someone@example.com',
 			interval: 'monthly',
 			origin: 'https://nabz.example'
 		});
