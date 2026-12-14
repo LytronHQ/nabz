@@ -5,12 +5,10 @@ import { USER, PASS as USER_PASS } from './helpers';
 // the web's STRIPE_API_BASE points at it, its Checkout and Portal pages stand in
 // for Stripe's, and it sends signed webhooks to the web, out of order and twice.
 //
-// Pro is not on sale (PRO_ON_SALE), so only BILLING_PREVIEW_EMAILS
-// (@billing.e2e.local here) is offered it; every other account must see the plan
-// card as it was before billing existed.
+// Pro is on sale: any Free account is offered it, one already on Pro is not.
 
 const RUN = Date.now().toString(36);
-const EMAIL = `e2e-billing-${RUN}@billing.e2e.local`;
+const EMAIL = `e2e-billing-${RUN}@e2e.local`;
 const PASS = `billing-pass-${RUN}`;
 const MONITOR = `billing-${RUN}`;
 const WEB = process.env.E2E_WEB_URL || 'http://127.0.0.1:4390';
@@ -67,12 +65,12 @@ async function intervalOf(page: Page, name: string): Promise<number> {
 }
 
 test.describe.serial('Subscribing to Pro through Stripe', () => {
-	test('an account not on the preview list is offered nothing, and checkout refuses it', async ({
+	test('an account already given Pro is offered nothing, and checkout refuses it', async ({
 		page
 	}) => {
 		await signInAs(page, USER, USER_PASS);
 		await page.goto('/account');
-		await expect(plan(page)).toContainText('Paid plans are not on sale yet.');
+		await expect(plan(page)).toContainText('Pro');
 		await expect(subscribe(page)).toHaveCount(0);
 		await expect(page.getByRole('button', { name: 'Manage billing' })).toHaveCount(0);
 		const landed = await page.evaluate(async () => {
@@ -80,10 +78,10 @@ test.describe.serial('Subscribing to Pro through Stripe', () => {
 			fd.set('interval', 'monthly');
 			return (await fetch('/api/billing/checkout', { method: 'POST', body: fd })).url;
 		});
-		expect(landed).toMatch(/\/account\?billing=unavailable#plan$|\/account\?billing=unavailable$/);
+		expect(landed).toContain('/account?billing=already-pro');
 	});
 
-	test('a preview account signs up on Free and is offered Pro, tax included', async ({ page }) => {
+	test('a new account signs up on Free and is offered Pro, tax included', async ({ page }) => {
 		await page.goto('/signup');
 		await page.getByLabel('Email').fill(EMAIL);
 		await page.getByLabel('Password', { exact: true }).fill(PASS);
@@ -97,7 +95,6 @@ test.describe.serial('Subscribing to Pro through Stripe', () => {
 		await expect(subscribe(page)).toBeVisible();
 		await expect(page.getByRole('button', { name: /a year/ })).toBeVisible();
 		await expect(plan(page)).toContainText('Prices include tax.');
-		await expect(plan(page)).not.toContainText('Paid plans are not on sale yet.');
 	});
 
 	test('leaving Checkout charges nothing and changes nothing', async ({ page }) => {

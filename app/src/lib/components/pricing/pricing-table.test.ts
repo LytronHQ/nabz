@@ -38,11 +38,11 @@ describe('pricing reads plans.ts', () => {
 		expect(text).toContain('Email, push and webhook alerts');
 	});
 
-	it('offers no Pro button while Pro is not on sale', () => {
-		const { queryByRole, getByText } = render(PricingTable);
-		if (PRO_ON_SALE) return;
-		expect(queryByRole('link', { name: 'Get Pro' })).toBeNull();
-		expect(getByText(/Not on sale yet/)).toBeTruthy();
+	it('offers Pro for sale', () => {
+		const { getByRole, queryByText } = render(PricingTable);
+		expect(PRO_ON_SALE).toBe(true);
+		expect(getByRole('link', { name: 'Get Pro' })).toBeTruthy();
+		expect(queryByText(/Not on sale yet/)).toBeNull();
 	});
 
 	it('the terms and the refund policy quote the same price', () => {

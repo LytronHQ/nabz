@@ -206,15 +206,12 @@ services:
       - HOSTED_PLANS=true
       # Visit counts (#731); the spec answers the script request itself.
       - WEB_ANALYTICS_TOKEN=e2e-token
-      # Billing (#681) against the fixture's fake Stripe. Pro stays off sale
-      # (PRO_ON_SALE), so only the preview domain is offered it; every other
-      # account sees the plan card exactly as without Stripe.
+      # Billing (#681) against the fixture's fake Stripe.
       - STRIPE_SECRET_KEY=rk_test_e2e
       - STRIPE_WEBHOOK_SECRET=whsec_e2e
       - STRIPE_PRICE_ID_PRO_MONTHLY=price_e2e_monthly
       - STRIPE_PRICE_ID_PRO_YEARLY=price_e2e_yearly
       - STRIPE_API_BASE=http://fixture:8080/stripe
-      - BILLING_PREVIEW_EMAILS=@billing.e2e.local
       # Lets billing.spec.ts run the hourly plan lapse (/internal/plan-lapse) now.
       - HEALTH_DEBUG_TOKEN=e2e-health-token
     ports:

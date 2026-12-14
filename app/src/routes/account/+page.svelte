@@ -246,8 +246,7 @@
 			</dl>
 			<p class="acct-note">
 				Limits apply when you add something or make a check faster. What you already have keeps
-				running.{#if !billing?.offer && !billing?.manage}
-					Paid plans are not on sale yet.{/if}
+				running.
 			</p>
 			{#if billing}
 				<div class="acct-billing" id="billing">

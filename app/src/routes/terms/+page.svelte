@@ -4,7 +4,7 @@
 	import { GRACE_DAYS, PLANS, formatHistory } from '#lib/plans.js';
 </script>
 
-<LegalPage title="Terms of Service" lastUpdated="2026-11-03">
+<LegalPage title="Terms of Service" lastUpdated="2026-12-14">
 	<h2>Acceptance</h2>
 	<p>
 		By creating an account or using nabz (the "Service") at <a href="https://nabz.sh">nabz.sh</a>,
@@ -45,16 +45,15 @@
 	</p>
 	<p>
 		Pro costs ${PLANS.pro.priceMonthlyUsd} a month or ${PLANS.pro.priceYearlyUsd} a year, including any
-		VAT or sales tax. It is not on sale yet; until it is, nobody is charged anything, and accounts created
-		before plans were introduced are on Pro at no charge.
+		VAT or sales tax. Accounts created before plans were introduced are on Pro at no charge.
 	</p>
 
 	<h2>Payment</h2>
 	<p>
-		Once Pro is on sale, <strong>Stripe is the merchant of record and the seller</strong>. When you
-		subscribe, your contract of sale is with Stripe: it takes the payment, is liable for sales tax
-		and VAT, issues your invoice, and handles refunds, disputes and fraud. Its terms apply to the
-		transaction itself.
+		<strong>Stripe is the merchant of record and the seller</strong>. When you subscribe, your
+		contract of sale is with Stripe: it takes the payment, is liable for sales tax and VAT, issues
+		your invoice, and handles refunds, disputes and fraud. Its terms apply to the transaction
+		itself.
 	</p>
 	<p>
 		A subscription renews each month or each year until cancelled. You can cancel at any time

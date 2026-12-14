@@ -41,16 +41,13 @@ test('the privacy policy names the real operator and its country', async ({ page
 });
 
 // #682: the landing page reaches pricing and the legal pages, and the pricing page
-// says Pro is not on sale rather than offering a button that leads nowhere.
-test('pricing is linked from the landing page and says Pro is not on sale yet', async ({
-	page
-}) => {
+// offers Pro.
+test('pricing is linked from the landing page and offers Pro', async ({ page }) => {
 	await page.goto('/');
 	await page.getByRole('navigation').getByRole('link', { name: 'Pricing' }).click();
 	await expect(page).toHaveURL(/\/pricing$/);
 	await expect(page.getByRole('heading', { name: 'Pricing', level: 1 })).toBeVisible();
-	await expect(page.getByText(/Not on sale yet/)).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Get Pro' })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Get Pro' })).toBeVisible();
 	await page.getByRole('link', { name: 'Refunds' }).click();
 	await expect(page.getByRole('heading', { name: 'Refund Policy', level: 1 })).toBeVisible();
 });

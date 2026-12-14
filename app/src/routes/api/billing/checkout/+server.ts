@@ -1,6 +1,10 @@
 import { isRedirect, redirect, type RequestHandler } from '@sveltejs/kit';
-import { resolvePlan } from '#lib/plans.js';
-import { canOfferPro, currentBilling, pocketbaseStore } from '#lib/server/billing/index.js';
+import {
+	canOfferPro,
+	currentBilling,
+	pocketbaseStore,
+	proAtNoCharge
+} from '#lib/server/billing/index.js';
 import {
 	createCheckoutSession,
 	INTERVALS,
@@ -18,8 +22,7 @@ const back = (code: string) => `/account?billing=${code}#plan`;
 export const POST: RequestHandler = async ({ locals, request, url }) => {
 	if (!locals.user) throw redirect(303, '/signin');
 	const billing = currentBilling();
-	// Not on sale and not on the preview list: refused as if billing were off, so
-	// merging billing code sells nothing until plans.ts says so.
+	// Not offered (billing off, or off sale and not on the preview list): refused // the same way as if billing were off.
 	if (billing.state !== 'on' || !canOfferPro(locals.user)) throw redirect(303, back('unavailable'));
 
 	const form = await request.formData().catch(() => null);
@@ -40,10 +43,8 @@ export const POST: RequestHandler = async ({ locals, request, url }) => {
 		) {
 			throw redirect(303, back('already-subscribed'));
 		}
-		// On Pro without paying (from before the launch, or set by an admin): there is
-		// nothing to buy. A lapsed subscription in its grace may subscribe again.
-		const { plan, reason } = resolvePlan(row, locals.user.created);
-		if (plan.id === 'pro' && (reason === 'launch' || row?.source === 'admin')) {
+		// A lapsed subscription in its grace may subscribe again.
+		if (proAtNoCharge(row, locals.user.created)) {
 			throw redirect(303, back('already-pro'));
 		}
 		// A row on Free does not mean Stripe stopped billing (a refund, an unpaid

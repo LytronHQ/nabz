@@ -2,6 +2,12 @@
 
 Notable changes to nabz. Newest first.
 
+## v0.15.0
+
+_2026-12-14_
+
+- **Pro is on sale** — $9 a month or $90 a year, tax included, from the account page. Stripe takes the payment and sends the invoice.
+
 ## v0.14.1
 
 _2026-12-14_

@@ -89,12 +89,11 @@ export const SELF_HOSTED: Plan = {
 export const PRO_FOR_ACCOUNTS_CREATED_BEFORE = '2026-11-03T14:00:00Z';
 
 /**
- * Whether Pro can be bought yet. False until billing (#681) is live in production
- * and its test-mode audit passed (docs/stripe-setup.md): the pricing page then
- * says so rather than offering a button that leads nowhere, and /account offers
- * Subscribe only to BILLING_PREVIEW_EMAILS. Turning it on is a release.
+ * Whether Pro can be bought. On sale since v0.15.0 (#681). False takes the
+ * buttons away again: the pricing page says so rather than offering one that
+ * leads nowhere, and Subscribe is offered only to BILLING_PREVIEW_EMAILS.
  */
-export const PRO_ON_SALE = false;
+export const PRO_ON_SALE = true;
 
 /** Days a lapsed paid subscription keeps its plan before falling back to Free. */
 export const GRACE_DAYS = 14;
@@ -196,8 +195,7 @@ export function channelTypeAllowed(plan: Plan, type: string, previousType?: stri
 }
 
 // Refusals are written for a person: what the plan allows, and that what they
-// already have keeps working. No "upgrade" link yet: Pro is not on sale until
-// PRO_ON_SALE (#681).
+// already have keeps working.
 
 export function monitorLimitMessage(plan: Plan): string {
 	return (

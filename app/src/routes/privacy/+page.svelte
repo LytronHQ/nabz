@@ -67,11 +67,10 @@
 			resets, and your incident alerts).
 		</li>
 		<li>
-			<strong>Stripe</strong> — only once Pro is on sale, and only if you subscribe. Stripe is the merchant
-			of record through Stripe Managed Payments: it takes the payment, is liable for sales tax and VAT,
-			issues your invoice, and handles refunds and disputes. It is a separate controller for your payment
-			details, which it collects on its own checkout page; we never see them and receive only a subscription
-			status and a reference. Until Pro is on sale, no data goes to Stripe.
+			<strong>Stripe</strong> — only if you subscribe. Stripe is the merchant of record through Stripe
+			Managed Payments: it takes the payment, is liable for sales tax and VAT, issues your invoice, and
+			handles refunds and disputes. It is a separate controller for your payment details, which it collects
+			on its own checkout page; we never see them and receive only a subscription status and a reference.
 		</li>
 		<li>
 			<strong>GitHub and Google</strong> — only if you sign in with one of them. You sign in on their
