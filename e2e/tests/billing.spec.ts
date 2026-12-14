@@ -115,7 +115,7 @@ test.describe.serial('Subscribing to Pro through Stripe', () => {
 	}) => {
 		await signInAs(page, EMAIL, PASS);
 		await payMonthly(page);
-		await expect(page.getByRole('status')).toContainText('Your payment went through');
+		await expect(page.getByRole('status')).toContainText('you are on Pro');
 		await expect(plan(page)).toContainText('Pro');
 		await expect(plan(page)).toContainText(/Your Pro subscription renews on/);
 		await expect(page.getByRole('button', { name: 'Manage billing' })).toBeVisible();
@@ -190,6 +190,23 @@ test.describe.serial('Subscribing to Pro through Stripe', () => {
 		const before = await fakeState(uid);
 		const sub = before.subscriptions[0];
 		const created = before.deliveries.find((d) => d.type === 'customer.subscription.created')!;
+
+		// Ended two days ago: inside the grace, so still Pro and offered Subscribe.
+		// Resubscribing lands on ?billing=paid before the webhook does, and the
+		// message must not say Pro starts later (#752).
+		const recent = Math.floor(Date.now() / 1000) - 2 * DAY;
+		const lapsed = await fetch(`${FAKE}/test/subscriptions/${sub.id}`, {
+			method: 'POST',
+			body: JSON.stringify({
+				status: 'canceled',
+				ended_at: recent,
+				item: { current_period_end: recent }
+			})
+		});
+		expect(await lapsed.json()).toMatchObject({ status: 200 });
+		await page.goto('/account?billing=paid#plan');
+		await expect(plan(page)).toContainText(/Your subscription ended on/);
+		await expect(page.getByRole('status')).toContainText('you are on Pro');
 
 		// The period ended 20 days ago: past the 14-day grace.
 		const ended = Math.floor(Date.now() / 1000) - 20 * DAY;

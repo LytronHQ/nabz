@@ -142,7 +142,12 @@ describe('Stripe requests', () => {
 		const f = fakeFetch({ id: 'cs_1', url: 'https://checkout.stripe.test/cs_1' });
 		const out = await createCheckoutSession(
 			CONFIG,
-			{ userId: 'abc123abc123abc', interval: 'yearly', origin: 'https://nabz.example' },
+			{
+				userId: 'abc123abc123abc',
+				email: 'buyer@example.com',
+				interval: 'yearly',
+				origin: 'https://nabz.example'
+			},
 			f as unknown as typeof fetch
 		);
 		expect(out).toEqual({ id: 'cs_1', url: 'https://checkout.stripe.test/cs_1' });
@@ -155,6 +160,7 @@ describe('Stripe requests', () => {
 		const body = Object.fromEntries(new URLSearchParams(String(init!.body)));
 		expect(body).toEqual({
 			mode: 'subscription',
+			customer_email: 'buyer@example.com',
 			'line_items[0][price]': 'price_yearly',
 			'line_items[0][quantity]': '1',
 			'managed_payments[enabled]': 'true',

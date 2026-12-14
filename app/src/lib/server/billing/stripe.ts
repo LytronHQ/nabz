@@ -201,7 +201,7 @@ async function stripeRequest<T>(
  */
 export async function createCheckoutSession(
 	config: BillingConfig,
-	input: { userId: string; interval: Interval; origin: string },
+	input: { userId: string; email?: string; interval: Interval; origin: string },
 	fetcher: Fetcher = fetch
 ): Promise<{ id: string; url: string }> {
 	const price = config.prices[input.interval];
@@ -211,6 +211,9 @@ export async function createCheckoutSession(
 		'/v1/checkout/sessions',
 		{
 			mode: 'subscription',
+			// Filled in on Checkout, so the buyer does not retype it, or type another
+			// one and split Stripe's records from the account. Stripe refuses ''.
+			...(input.email ? { customer_email: input.email } : {}),
 			'line_items[0][price]': price,
 			'line_items[0][quantity]': '1',
 			// The point of Managed Payments. Without it Stripe is a processor and the

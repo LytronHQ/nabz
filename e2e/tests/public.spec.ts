@@ -4,6 +4,14 @@ import { test, expect } from '@playwright/test';
 // to action. "Try it free" needs a worker in zone `free`; production had none, so
 // the try page said "Checking…" forever (#522).
 
+// The e2e web has an analytics token (#731). The real beacon reports from
+// 127.0.0.1 and is refused by CORS, which the error checks below then see.
+test.beforeEach(async ({ page }) => {
+	await page.route('**/beacon.min.js', (route) =>
+		route.fulfill({ contentType: 'text/javascript', body: '' })
+	);
+});
+
 test('try it free: a URL from the landing page comes back Up', async ({ page }) => {
 	await page.goto('/');
 	await page.getByLabel('URL to monitor').fill('http://fixture:8080/status/200');

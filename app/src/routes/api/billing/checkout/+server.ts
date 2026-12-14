@@ -5,6 +5,7 @@ import {
 	createCheckoutSession,
 	INTERVALS,
 	retrieveSubscription,
+	StripeError,
 	type Interval
 } from '#lib/server/billing/stripe.js';
 import { serviceClient } from '#lib/server/service-pb.js';
@@ -48,13 +49,23 @@ export const POST: RequestHandler = async ({ locals, request, url }) => {
 		// A row on Free does not mean Stripe stopped billing (a refund, an unpaid
 		// subscription): ask Stripe before selling a second one.
 		if (row?.stripe_subscription_id) {
-			const { status } = await retrieveSubscription(billing.config, row.stripe_subscription_id);
+			// 404: these keys know no such subscription (a sandbox purchase after the
+			// switch to live keys), so nothing bills it. Failing here would lock the
+			// account out of buying for good.
+			const status = await retrieveSubscription(billing.config, row.stripe_subscription_id).then(
+				(sub) => sub.status,
+				(err) => {
+					if (err instanceof StripeError && err.status === 404) return 'canceled';
+					throw err;
+				}
+			);
 			if (!['canceled', 'incomplete', 'incomplete_expired'].includes(status)) {
 				throw redirect(303, back('already-subscribed'));
 			}
 		}
 		const session = await createCheckoutSession(billing.config, {
 			userId: locals.user.id,
+			email: locals.user.email,
 			interval,
 			origin: url.origin
 		});
