@@ -21,7 +21,18 @@ vi.mock('$app/env/private', () => ({
 	},
 	get HEALTH_DEBUG_TOKEN() {
 		return mockEnv.HEALTH_DEBUG_TOKEN ?? '';
-	}
+	},
+	...Object.fromEntries(
+		[
+			'HOSTED_PLANS',
+			'BILLING_PREVIEW_EMAILS',
+			'STRIPE_SECRET_KEY',
+			'STRIPE_WEBHOOK_SECRET',
+			'STRIPE_PRICE_ID_PRO_MONTHLY',
+			'STRIPE_PRICE_ID_PRO_YEARLY',
+			'STRIPE_API_BASE'
+		].map((k) => [k, ''])
+	)
 }));
 
 beforeEach(() => {
@@ -84,4 +95,17 @@ test('the public body carries the web version and commit', async () => {
 	expect(body.version).toBe(APP_VERSION);
 	expect(body.version).toMatch(/^\d+\.\d+\.\d+$/);
 	expect(body.commit).toBe(APP_COMMIT);
+});
+
+// #681: whether this deployment has Stripe, so a deploy can be checked from
+// outside. A deployment without STRIPE_* says 'off' and changes nothing else.
+test('the public body says billing is off without Stripe', async () => {
+	mockEnv.PB_URL = 'http://127.0.0.1:8090';
+	vi.stubGlobal(
+		'fetch',
+		vi.fn(async () => new Response('{}', { status: 200 }))
+	);
+	const { GET } = await import('./+server');
+	const res = await GET({ request: new Request('https://web.example/api/health') } as never);
+	expect((await res.json()).billing).toBe('off');
 });

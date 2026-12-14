@@ -76,16 +76,16 @@ vapid_keys() {
 # upgrade on e2e before production). One source, so the two cannot drift.
 pb_version() {
   if [ -z "${E2E_PB_VERSION:-}" ]; then
-    E2E_PB_VERSION="$(sed -n 's/^PB_VERSION=//p' "$ROOT/deploy/environments/production.vars" | tr -d "\"' ")"
+    E2E_PB_VERSION="$(sed -n 's/^PB_VERSION=//p' "$ROOT/deploy/environments/example.vars" | tr -d "\"' ")"
   fi
-  [ -n "$E2E_PB_VERSION" ] || { echo "no PB_VERSION in deploy/environments/production.vars" >&2; exit 1; }
+  [ -n "$E2E_PB_VERSION" ] || { echo "no PB_VERSION in deploy/environments/example.vars" >&2; exit 1; }
   export E2E_PB_VERSION
 }
 
 up() {
   pb_version
-  if [ "$E2E_PB_VERSION" = "$(sed -n 's/^PB_VERSION=//p' "$ROOT/deploy/environments/production.vars")" ]; then
-    echo "==> PocketBase $E2E_PB_VERSION (production's: deploy/environments/production.vars)"
+  if [ "$E2E_PB_VERSION" = "$(sed -n 's/^PB_VERSION=//p' "$ROOT/deploy/environments/example.vars")" ]; then
+    echo "==> PocketBase $E2E_PB_VERSION (production's: deploy/environments/example.vars)"
   else
     echo "==> PocketBase $E2E_PB_VERSION (E2E_PB_VERSION; production runs another version)"
   fi

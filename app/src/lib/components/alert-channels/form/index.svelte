@@ -273,10 +273,10 @@
 					{#if detectMsg}
 						<span class="detect-msg" class:ok={detectOk}>{detectMsg}</span>
 					{:else}
-						<span class="detect-hint"
-							>Message your bot in Telegram first (e.g. send <code>/start</code>) — Detect reads its
-							recent chats.</span
-						>
+						<span class="detect-hint">
+							Message your bot in Telegram first (e.g. send <code>/start</code>) — Detect reads its
+							recent chats.
+						</span>
 					{/if}
 				{:else}
 					<input
@@ -315,33 +315,33 @@
 					{#if pushMsg}
 						<span class="detect-msg" class:ok={pushOk}>{pushMsg}</span>
 					{:else}
-						<span class="push-note"
-							>Alerts arrive as notifications on the device you do this on. Add one channel per
-							device.</span
-						>
+						<span class="push-note">
+							Alerts arrive as notifications on the device you do this on. Add one channel per
+							device.
+						</span>
 					{/if}
 				{:else if pushState.kind === 'ios-home-screen'}
-					<span class="push-note"
-						>On iPhone and iPad, push alerts work only from the installed app: in Safari tap
+					<span class="push-note">
+						On iPhone and iPad, push alerts work only from the installed app: in Safari tap
 						<b>Share → Add to Home Screen</b>, open nabz from the Home Screen, and add this channel
-						there.</span
-					>
+						there.
+					</span>
 				{:else if pushState.kind === 'blocked'}
-					<span class="push-note"
-						>Notifications are blocked for nabz in this browser. Allow them in the site settings,
-						then reopen this form.</span
-					>
+					<span class="push-note">
+						Notifications are blocked for nabz in this browser. Allow them in the site settings,
+						then reopen this form.
+					</span>
 				{:else if pushState.kind === 'not-configured'}
 					<span class="push-note">Push alerts are not set up on this nabz server yet.</span>
 				{:else if pushState.kind === 'no-worker'}
-					<span class="push-note"
-						>nabz’s background worker is not running in this browser, so it cannot receive
-						notifications. Reload the page and try again; a private window may not allow it.</span
-					>
+					<span class="push-note">
+						nabz’s background worker is not running in this browser, so it cannot receive
+						notifications. Reload the page and try again; a private window may not allow it.
+					</span>
 				{:else}
-					<span class="push-note"
-						>This browser cannot receive push notifications. Try Chrome, Edge, Firefox or Safari.</span
-					>
+					<span class="push-note">
+						This browser cannot receive push notifications. Try Chrome, Edge, Firefox or Safari.
+					</span>
 				{/if}
 				{#if errors.endpoint}<span class="field-err">{errors.endpoint}</span>{/if}
 			</div>

@@ -357,8 +357,8 @@
 									d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
 								/>
 							{/if}
-						</svg>{mode === 'tag' ? 'tag' : 'domain'}</span
-					>
+						</svg>{mode === 'tag' ? 'tag' : 'domain'}
+					</span>
 				</div>
 
 				<div class="controls">
@@ -377,13 +377,17 @@
 						<button
 							class:on={spread === 'compact'}
 							aria-pressed={spread === 'compact'}
-							onclick={() => setSpread('compact')}>Compact</button
+							onclick={() => setSpread('compact')}
 						>
+							Compact
+						</button>
 						<button
 							class:on={spread === 'wide'}
 							aria-pressed={spread === 'wide'}
-							onclick={() => setSpread('wide')}>Wide</button
+							onclick={() => setSpread('wide')}
 						>
+							Wide
+						</button>
 					</div>
 					<button type="button" class="reset" onclick={resetView}>Reset</button>
 				</div>
@@ -476,9 +480,9 @@
 				{#if mode === 'domain' && hoveredMon.domain}<span class="psep">·</span>
 					{hoveredMon.domain}{/if}
 			</div>
-			<a class="popup-link" href={resolve('/monitors/[id]', { id: hoveredMon.id })}
-				>View details →</a
-			>
+			<a class="popup-link" href={resolve('/monitors/[id]', { id: hoveredMon.id })}>
+				View details →
+			</a>
 		</div>
 	{/if}
 </div>

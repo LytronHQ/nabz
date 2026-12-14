@@ -49,6 +49,10 @@ set -a; . "$ENV_FILE"; set +a
 : "${PB_SUPERUSER_EMAIL:?set PB_SUPERUSER_EMAIL in $ENV_FILE}"
 : "${PB_SUPERUSER_PASSWORD:?set PB_SUPERUSER_PASSWORD in $ENV_FILE}"
 
+# The ops scripts are not in the repo (LytronHQ/ops, pinned by ops.lock). On a
+# fresh clone deploy/.ops/ was empty, so hardening was skipped with exit 0 (#734).
+bash "$APP_DIR/deploy/ops-fetch.sh"
+
 if [ ! -f /etc/monitors/.hardened ]; then
   # This is the node that serves PocketBase, so it is the only one that opens
   # 8090 — and only to the private network. The other roles pass nothing and get
@@ -344,6 +348,9 @@ echo "==> applying settings (app name/URL, request-log level, SMTP, R2 backups) 
 # The SMTP password and the S3 secret reach jq through its environment and the
 # body reaches curl on stdin: never argv, which every user on the host can read
 # with ps. They were empty until #627 wired PocketBase's mail up.
+# 465 is TLS from the first byte, every other port upgrades with STARTTLS (#745).
+smtp_tls=false
+[ "${PB_SMTP_PORT:-587}" != 465 ] || smtp_tls=true
 settings_body="$(SMTP_PASS="${PB_SMTP_PASSWORD:-}" S3_SECRET="${PB_BACKUP_S3_SECRET:-}" jq -nc \
   --arg logsMinLevel   "${PB_LOGS_MIN_LEVEL:-4}" \
   --arg appName        "${PB_APP_NAME:-nabz}" \
@@ -353,7 +360,7 @@ settings_body="$(SMTP_PASS="${PB_SMTP_PASSWORD:-}" S3_SECRET="${PB_BACKUP_S3_SEC
   --arg smtpHost       "${PB_SMTP_HOST:-}" \
   --arg smtpPort       "${PB_SMTP_PORT:-587}" \
   --arg smtpUser       "${PB_SMTP_USERNAME:-}" \
-  --arg smtpTLS        "${PB_SMTP_TLS:-false}" \
+  --arg smtpTLS        "${PB_SMTP_TLS:-$smtp_tls}" \
   --arg s3Endpoint     "${PB_BACKUP_S3_ENDPOINT:-}" \
   --arg s3Bucket       "${PB_BACKUP_S3_BUCKET:-}" \
   --arg s3Region       "${PB_BACKUP_S3_REGION:-auto}" \

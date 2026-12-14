@@ -25,8 +25,10 @@
 			class="btn btn-ghost"
 			href={resolve('/s/[slug]', { slug: data.statusPage.slug })}
 			target="_blank"
-			rel="noopener">View page</a
+			rel="noopener"
 		>
+			View page
+		</a>
 	{/snippet}
 </PageHeader>
 

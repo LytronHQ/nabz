@@ -108,3 +108,48 @@ func TestWebBeatKeepsBeatingThroughFailures(t *testing.T) {
 		t.Fatalf("the recovery after a failed beat was not logged:\n%s", buf.String())
 	}
 }
+
+// The plan lapse (#681) travels the same way as the beat, to its own route, and is
+// off exactly when the beat is.
+func TestPlanLapserPostsToItsRoute(t *testing.T) {
+	var got *http.Request
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Clone(context.Background())
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer srv.Close()
+
+	l := newPlanLapser(srv.URL+"/", "tok")
+	if err := l.beat(context.Background()); err != nil {
+		t.Fatalf("plan lapse: %s", err)
+	}
+	if got == nil || got.Method != http.MethodPost || got.URL.Path != "/internal/plan-lapse" {
+		t.Fatalf("want POST /internal/plan-lapse, got %v", got)
+	}
+	if got.Header.Get("Authorization") != "Bearer tok" || got.Header.Get("Origin") != srv.URL ||
+		got.Header.Get("Content-Type") != "application/json" {
+		t.Errorf("headers: %v", got.Header)
+	}
+	if newPlanLapser("", "tok") != nil || newPlanLapser(srv.URL, "") != nil {
+		t.Error("no WEB_URL or no HEALTH_DEBUG_TOKEN should disable the plan lapse")
+	}
+	if planLapseInterval > time.Hour {
+		t.Errorf("planLapseInterval %s: the grace ends to the hour at worst", planLapseInterval)
+	}
+}
+
+func TestPlanLapserLogsUnderItsOwnName(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer srv.Close()
+	var buf bytes.Buffer
+	log.SetOutput(&buf)
+	defer log.SetOutput(os.Stderr)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
+	defer cancel()
+	newPlanLapser(srv.URL, "tok").run(ctx, 10*time.Millisecond)
+	if !strings.Contains(buf.String(), "Plan lapse: failed") {
+		t.Fatalf("want a \"Plan lapse: failed\" line, got:\n%s", buf.String())
+	}
+}

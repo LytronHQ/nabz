@@ -94,9 +94,9 @@
 	<div class="card">
 		<div class="card__h">
 			<h3>Zones</h3>
-			<span class="hint"
-				>{zones.length ? `${healthyZones}/${zones.length} healthy` : 'where checks run'}</span
-			>
+			<span class="hint">
+				{zones.length ? `${healthyZones}/${zones.length} healthy` : 'where checks run'}
+			</span>
 		</div>
 		{#each zones as z, i (i)}
 			<div class="zrow">
@@ -130,8 +130,10 @@
 							<h3>
 								<a
 									href={resolve('/incidents/[id]', { id: inc.id })}
-									style="color:inherit;text-decoration:none">{inc.monitor}</a
+									style="color:inherit;text-decoration:none"
 								>
+									{inc.monitor}
+								</a>
 							</h3>
 						</div>
 						<p style="margin:9px 0 0;color:var(--ink-2);font-size:13px">
@@ -196,9 +198,9 @@
 				{/each}
 				{#if monitors.length === 0}
 					<tr>
-						<td colspan="5" style="padding:16px"
-							><a href={resolve('monitors/new')}>Add your first monitor →</a></td
-						>
+						<td colspan="5" style="padding:16px">
+							<a href={resolve('monitors/new')}>Add your first monitor →</a>
+						</td>
 					</tr>
 				{/if}
 			</tbody>

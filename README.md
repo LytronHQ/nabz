@@ -1,20 +1,30 @@
 # nabz — multi-zone uptime monitoring
 
-Region-aware uptime monitoring: define URLs, get up/down status **confirmed across
-zones**, with incidents and email/webhook alerts. Go workers + a central
-evaluator on top of PocketBase, with a SvelteKit UI.
+Know when your site or service is down, checked from as many places as you run it
+in, and give your users a status page. Open source under the [AGPL-3.0](LICENSE):
+run it yourself with no plan limits, or use the hosted [nabz.sh](https://nabz.sh)
+(free for 10 monitors checked every 5 minutes; Pro, at $9 a month, is
+not on sale yet, see [pricing](https://nabz.sh/pricing)). More in [License & hosting](#license--hosting).
 
-Open source under the [AGPL-3.0](LICENSE), with a hosted version at
-[nabz.sh](https://nabz.sh) (a Free plan and a Pro plan, see
-[pricing](https://nabz.sh/pricing)) — see [License & hosting](#license--hosting).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">
+  <img alt="The nabz dashboard: four monitors up, with 24-hour uptime, latency and recent response times" src="docs/screenshots/dashboard-light.png">
+</picture>
 
-## What it does
+## What you get
 
-- **Multi-zone HTTP checks** (httptrace DNS/connect/TLS/first-byte timings) written to PocketBase.
-- **Cross-zone consensus** status — a single-zone blip doesn't flap; a real outage opens an **incident**.
-- **Alerts** on incidents (email / webhook) + a **dead-man's switch** that fires when a zone stops sending heartbeats.
-- **UI**: dashboard, per-monitor detail (response-time chart, per-zone results), incidents history, alert-channel management.
-- **Hourly rollups + raw-check retention** keep PocketBase small while history is kept.
+- **Monitors** for websites, ping, TCP ports, DNS records, and cron jobs or other heartbeats.
+- **Alerts** by email, webhook, Slack, Discord, Telegram, PagerDuty or push notification, with escalation when nobody reacts.
+- **Warnings before a certificate or domain expires.**
+- **Status pages** to share with your users, with 30 days of history and recent incidents.
+- **Incident history** for each monitor, and for websites the response time by phase (DNS, connect, TLS, first byte).
+- **Several zones**: put workers in different places and a monitor is marked down when the zones agree. A zone that goes silent shows in the health endpoint and can call a public webhook of yours (`OPS_WEBHOOK_URL`).
+
+| One monitor | A public status page |
+|---|---|
+| ![A monitor page: uptime, response time, certificate expiry and response time by phase](docs/screenshots/monitor.png) | ![A public status page with four services and 30 days of uptime bars](docs/screenshots/status-page.png) |
+
+The screenshots show a one-zone install with demo data.
 
 ## Architecture
 
@@ -45,7 +55,7 @@ See [`docs/architecture-decisions.md`](docs/architecture-decisions.md) for why t
 Local VMs, per-role compose, node hardening: [`deploy/README.md`](deploy/README.md).
 For a real install see **Running it yourself** below. The PocketBase schema
 ([`infrastructure/pb_schema.json`](infrastructure/pb_schema.json)) is imported by
-the bootstrap; tightening a constraint in it is a data migration
+`deploy/selfhost.sh` or `deploy/setup-pocketbase.sh`; tightening a constraint in it is a data migration
 ([`docs/schema-constraints.md`](docs/schema-constraints.md)).
 
 ### Repo layout
@@ -64,6 +74,67 @@ the bootstrap; tightening a constraint in it is a data migration
 
 ## Running it yourself
 
+### On one host
+
+All four roles on one Linux machine with Docker. You need Docker with the Compose
+plugin, `git`, `curl` and `jq` (and `openssl` for push notifications), and a user
+that can run `docker` without sudo. The first run builds the images, which takes
+a few minutes.
+
+```bash
+git clone https://github.com/LytronHQ/nabz.git
+cd nabz
+deploy/selfhost.sh up
+```
+
+Then open http://localhost:3000/signup, create your account and add a monitor.
+It is checked within its interval, and its status changes from pending to up.
+
+[`deploy/selfhost.sh`](deploy/selfhost.sh) does the whole bootstrap: on the first
+run it writes random secrets (the PocketBase superuser, a service account for the
+worker and one for the evaluator, the web's keys) to `deploy/selfhost.env`
+(mode 600, ignored by git), then starts PocketBase, imports
+[`infrastructure/pb_schema.json`](infrastructure/pb_schema.json), creates the
+superuser and the service accounts, applies PocketBase's settings, and starts the
+evaluator, one worker and the web from [`deploy/selfhost.yml`](deploy/selfhost.yml).
+There are no default passwords and no plan limits. Re-running it, for example
+after a `git pull`, keeps the secrets and the data and rebuilds what changed.
+PocketBase stays on the version of the first run; `up` tells you when the release
+expects a newer one.
+
+- **Who can sign up.** Sign-up is open: anyone who can reach the web can create an
+  account. Keep it on a private network, or put your own access control in front,
+  if that is not what you want.
+
+- **Another address.** The web only accepts sign-ins from the URL it was built
+  for. To serve it from somewhere other than http://localhost:3000, set it on the
+  first run: `ORIGIN=https://status.example.com deploy/selfhost.sh up`. To change
+  it later, edit `ORIGIN` in `deploy/selfhost.env` and run `up` again (a value on
+  the command line does not override the file). Over https put a TLS terminator
+  (Caddy, nginx) in front of port 3000. A plain-http address other than localhost
+  also works.
+- **Other ports, or a second stack.** `WEB_PORT`, `PB_PORT` and
+  `COMPOSE_PROJECT_NAME`, set on the first run like `ORIGIN`, are kept in the
+  env file.
+- **Email.** Without SMTP no mail is sent: accounts work unverified, and
+  `deploy/selfhost.sh verify you@example.com` marks one verified. Add `SMTP_HOST`,
+  `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `SMTP_FROM` to the env file
+  for alert email and account mail. `SMTP_PORT` is 587 (STARTTLS) unless set; 465
+  (TLS from the start) works too. The admin page `/admin/usage` is for verified
+  addresses listed in `ADMIN_EMAILS`.
+- **Your own network.** Checks of private and loopback addresses are refused
+  unless the env file has `ALLOW_PRIVATE_TARGETS=true`.
+- **Day to day.** `deploy/selfhost.sh compose ps` (or `logs -f`, any compose
+  command) on this stack; `deploy/selfhost.sh down` stops it and keeps the data.
+  The PocketBase admin UI listens on 127.0.0.1:8090 only; reach it with
+  `ssh -L 8090:127.0.0.1:8090 <host>`.
+
+One zone cannot confirm an outage from a second place: a failed check from it
+counts on its own. Zones are workers with different `REGION_NAME` values, see
+below.
+
+### Across several hosts
+
 Four roles, each a compose file in [`deploy/`](deploy/). They can share a host or
 sit on separate ones; the only hard requirement is that the workers and the
 evaluator can reach PocketBase.
@@ -81,13 +152,16 @@ point compose at it:
 ```bash
 cp deploy/worker.env.example /etc/monitors/worker.env
 $EDITOR /etc/monitors/worker.env
-docker compose --env-file /etc/monitors/worker.env -f deploy/worker.yml \
-  --profile local-cache up -d
+docker compose --env-file /etc/monitors/worker.env -f deploy/worker.yml up -d --build
 ```
 
-The compose files are the source of truth for what runs. The
-[`deploy/setup-*.sh`](deploy/) scripts only bootstrap a bare host — Docker, the
-code, the env file — and then hand off to compose.
+Bringing up `deploy/pocketbase.yml` starts an empty PocketBase: it does not import
+the schema or create any account. On a fresh Ubuntu or Debian host,
+[`deploy/setup-pocketbase.sh`](deploy/setup-pocketbase.sh) (as root) installs
+Docker, starts PocketBase and does the seeding from `pocketbase.env`: the
+superuser, the schema import, the service accounts and the settings. The
+[`deploy/setup-*.sh`](deploy/) scripts bootstrap a bare host — Docker, the code,
+the env file, hardening — and then hand off to compose.
 
 ### What each role needs
 
@@ -119,16 +193,6 @@ superuser: `PB_URL`, `PB_AUTH_COLLECTION` (`service_accounts`), `PB_ADMIN_USERNA
 return a minimal public body; with it they return scrubbed per-item detail. See
 **Health endpoints** in [`deploy/README.md`](deploy/README.md).
 
-### A minimum install
-
-One host running all four roles, one zone, no TLS termination of its own:
-
-1. Bring up **pocketbase** first — it imports
-   [`infrastructure/pb_schema.json`](infrastructure/pb_schema.json) and seeds the
-   service accounts every other role logs in with.
-2. Bring up **evaluator** and one **worker**, both pointed at that PocketBase.
-3. Bring up **web**, and put a TLS terminator in front of it.
-
 Two zones is where the design starts paying off — a single zone cannot form
 consensus, so every blip looks like an outage. Zones are just workers with
 different `REGION_NAME` values.
@@ -157,7 +221,7 @@ the product requires them. `deploy/README.md` describes what they do.
 - **App** (SvelteKit): `vitest` unit tests — `cd app && npm test` (or `npm run test:unit` for units only).
 - **Go** (`corelib` / `worker` / `evaluator`): `go test ./...` in each module.
 
-**CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs both suites with coverage on every PR, and on every push to `main` whose exact tree a PR run has not already passed — a failing test fails the build, and the per-suite coverage lands in the run's job summary. Each run also compares its coverage with the static **shields.io badges** at the top of this README and warns when they no longer match. Regenerate them with `./scripts/coverage.sh --write` in a PR, or just print the numbers with `./scripts/coverage.sh`.
+**CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs both suites with coverage on every PR, and on every push to `main` whose exact tree a PR run has not already passed — a failing test fails the build, and the per-suite coverage lands in the run's job summary. Print the same numbers locally with `./scripts/coverage.sh`.
 
 Coverage is reported per module by that workflow; the app figure is unit-test coverage of `src/`, and is honest-over-aspirational — most server/route + SSR paths are exercised by integration and manual dev verification rather than vitest units, so the headline is deliberately low rather than inflated.
 
@@ -182,6 +246,6 @@ Practically, for the common cases:
   is the case it deliberately does not allow.
 
 **Hosted at [nabz.sh](https://nabz.sh)** for people who would rather not run it: the
-same software, operated for you, on a Free plan or a paid Pro plan
+same software, operated for you, on a Free plan, with a paid Pro plan not on sale yet
 ([pricing](https://nabz.sh/pricing)). Running it yourself costs nothing and has no
 plan limits — the hosted offering sells the operating, not the features.

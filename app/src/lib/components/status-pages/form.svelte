@@ -52,8 +52,10 @@
 			/>
 		</div>
 		{#if errors.slug}<span class="field-err field-err--flow">{errors.slug}</span>{:else}<span
-				class="spf-hint">{origin}/s/{slug || 'your-name'}</span
-			>{/if}
+				class="spf-hint"
+			>
+				{origin}/s/{slug || 'your-name'}
+			</span>{/if}
 	</div>
 
 	<div class="field">

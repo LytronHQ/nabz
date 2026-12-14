@@ -14,6 +14,7 @@
 #   4. setup-pocketbase.sh applies the templates, before the OAuth step, and
 #      keeps the SMTP password and S3 secret off argv
 #   5. the service accounts' login alerts are off in the schema
+#   6. a hand-run setup-pocketbase.sh uses TLS on 465, and its env example sources
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -48,6 +49,13 @@ out="$(penv SMTP_HOST=smtp.mailersend.net SMTP_PORT=587 SMTP_USERNAME=u SMTP_PAS
 [ "$(val PB_SENDER_ADDRESS "$out")" = no-reply@nabz.sh ] || fail "PB_SENDER_ADDRESS is $(val PB_SENDER_ADDRESS "$out"), want no-reply@nabz.sh"
 ran=$((ran + 1))
 
+# Port 465 speaks TLS from the first byte; left on STARTTLS, account mail hangs
+# while the alerts on the same settings work (#745).
+[ "$(val PB_SMTP_TLS "$out")" = false ] || fail "PB_SMTP_TLS is not false on port 587"
+[ "$(val PB_SMTP_TLS "$(penv SMTP_HOST=a SMTP_PORT=465)")" = true ] || fail "PB_SMTP_TLS is not true when SMTP_PORT is 465"
+[ "$(val PB_SMTP_TLS "$(penv SMTP_HOST=a PB_SMTP_PORT=465)")" = true ] || fail "PB_SMTP_TLS is not true when PB_SMTP_PORT is 465"
+[ "$(val PB_SMTP_TLS "$(penv SMTP_HOST=a SMTP_PORT=465 PB_SMTP_TLS=false)")" = false ] || fail "an explicit PB_SMTP_TLS does not win"
+
 out="$(penv SMTP_HOST=a SMTP_FROM=alerts@nabz.sh WEB_URL=https://nabz.sh PB_SMTP_HOST=b PB_APP_URL=https://x PB_SENDER_ADDRESS=me@x)"
 [ "$(val PB_SMTP_HOST "$out")" = b ] && [ "$(val PB_APP_URL "$out")" = https://x ] && [ "$(val PB_SENDER_ADDRESS "$out")" = me@x ] \
   || fail "explicit PB_* values do not win"
@@ -70,5 +78,18 @@ ran=$((ran + 1))
   || fail "service_accounts login alerts are still on"
 ran=$((ran + 1))
 
-[ "$ran" = 5 ] || fail "only $ran of 5 checks ran"
+# The same default for a hand-run setup-pocketbase.sh, and the example it starts
+# from must source and must not pin TLS off (#745).
+sed -n '/^smtp_tls=/,/^settings_body=/{/^settings_body=/!p}' "$HERE/setup-pocketbase.sh" >"$WORK/settings.sh"
+awk '/^settings_body=/{on=1} on{print} on && /\)"$/{exit}' "$HERE/setup-pocketbase.sh" >>"$WORK/settings.sh"
+tls() { env -i PATH="$PATH" "$@" bash -c "set -euo pipefail; set -a; . '$HERE/pocketbase.env.example'; PB_SMTP_HOST=a PB_SMTP_PORT=\$PORT; . '$WORK/settings.sh'; jq -r .smtp.tls <<<\"\$settings_body\""; }
+# shellcheck disable=SC2016
+cron="$(env -i PATH="$PATH" bash -c "set -euo pipefail; . '$HERE/pocketbase.env.example'; echo \"\$PB_BACKUP_CRON\"")" \
+  || fail "pocketbase.env.example cannot be sourced"
+[ "$cron" = '0 3 * * *' ] || fail "PB_BACKUP_CRON read back as '$cron'"
+[ "$(tls PORT=465)" = true ] || fail "setup-pocketbase.sh leaves TLS off on port 465"
+[ "$(tls PORT=587)" = false ] || fail "setup-pocketbase.sh turns TLS on for port 587"
+ran=$((ran + 1))
+
+[ "$ran" = 6 ] || fail "only $ran of 6 checks ran"
 echo "pb_mail_test: all $ran checks passed"

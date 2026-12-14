@@ -33,16 +33,17 @@
 						<td><span class="zone-tag">{item.type}</span></td>
 						<td class="ch-name" class:mut={!item.name}>
 							{#if item.name}
-								<a class="name-link" href={resolve('/alerts/[id]', { id: item.id! })}>{item.name}</a
-								>
+								<a class="name-link" href={resolve('/alerts/[id]', { id: item.id! })}>
+									{item.name}
+								</a>
 							{:else}
 								<span title="No name set">—</span>
 							{/if}
 						</td>
 						<td class="val">
-							<a class="target-link" href={resolve('/alerts/[id]', { id: item.id! })}
-								>{channelTarget(item)}</a
-							>
+							<a class="target-link" href={resolve('/alerts/[id]', { id: item.id! })}>
+								{channelTarget(item)}
+							</a>
 						</td>
 						<td>
 							{#if item.enabled}

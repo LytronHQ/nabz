@@ -89,8 +89,9 @@
 			<table class="ap-table">
 				<thead>
 					<tr>
-						<th>Account</th><th>Plan</th><th class="ap-wide">Source</th><th class="ap-wide">Note</th
-						><th>Changed</th>
+						<th>Account</th><th>Plan</th><th class="ap-wide">Source</th><th class="ap-wide">
+							Note
+						</th><th>Changed</th>
 					</tr>
 				</thead>
 				<tbody>

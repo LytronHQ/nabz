@@ -42,6 +42,10 @@ MANIFEST=(
   "OAUTH_GITHUB_CLIENT_SECRET|no|The same GitHub OAuth app: Generate a new client secret. Shown once."
   "OAUTH_GOOGLE_CLIENT_ID|no|Sign in with Google (#609). Google Cloud console > Google Auth Platform > Clients > the Web application client: Client ID. Authorized redirect URI https://<web host>/auth/callback."
   "OAUTH_GOOGLE_CLIENT_SECRET|no|The same Google client: Client secret. Shown only when the client is created."
+  "STRIPE_SECRET_KEY|no|Stripe billing (#681), all four STRIPE_* or none: \`deploy-web\` fails on a partial set. Stripe > Developers > API keys > Create restricted key (test mode first). Permissions: docs/stripe-setup.md. Without them billing is off and nothing is for sale."
+  "STRIPE_WEBHOOK_SECRET|no|Stripe > Developers > Webhooks > the endpoint https://<web host>/api/billing/webhook > Signing secret (whsec_…)."
+  "STRIPE_PRICE_ID_PRO_MONTHLY|no|Stripe > Product catalog > nabz Pro > the monthly price, tax-inclusive: its ID (price_…)."
+  "STRIPE_PRICE_ID_PRO_YEARLY|no|Stripe > Product catalog > nabz Pro > the yearly price, tax-inclusive: its ID (price_…)."
   "BETTERSTACK_API_TOKEN|no|Better Stack > Settings > API tokens. Used by infra-watch (monitors, the evaluator heartbeat, the Telegram webhooks) and by remote-deploy.sh to look the heartbeat ping URL back up. nabz-shared; the script namespaces per environment."
 )
 

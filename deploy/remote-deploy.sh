@@ -232,7 +232,10 @@ pocketbase_env() {
   kv PB_SMTP_PORT          "${PB_SMTP_PORT:-${SMTP_PORT:-587}}"
   kv PB_SMTP_USERNAME      "${PB_SMTP_USERNAME:-${SMTP_USERNAME:-}}"
   kv PB_SMTP_PASSWORD      "${PB_SMTP_PASSWORD:-${SMTP_PASSWORD:-}}"
-  kv PB_SMTP_TLS           "${PB_SMTP_TLS:-false}"
+  # 465 is TLS from the first byte, every other port upgrades with STARTTLS (#745).
+  local smtp_tls=false
+  [ "${PB_SMTP_PORT:-${SMTP_PORT:-587}}" != 465 ] || smtp_tls=true
+  kv PB_SMTP_TLS           "${PB_SMTP_TLS:-$smtp_tls}"
   kv PB_BACKUP_S3_ENDPOINT "${PB_BACKUP_S3_ENDPOINT:-}"
   kv PB_BACKUP_S3_BUCKET   "${PB_BACKUP_S3_BUCKET:-}"
   kv PB_BACKUP_S3_REGION   "${PB_BACKUP_S3_REGION:-auto}"
@@ -275,6 +278,13 @@ COOKIE_SECURE=${COOKIE_SECURE:-true}
 # nabz.sh's Free/Pro limits (#694). Off unless the env file says HOSTED_PLANS=true:
 # this script also deploys self-hosted fleets, which must have no limits.
 HOSTED_PLANS=${HOSTED_PLANS:-}
+# Stripe billing (#681): all four or none (checked before any node is touched).
+# None = billing off. Only meaningful with HOSTED_PLANS=true.
+STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+STRIPE_PRICE_ID_PRO_MONTHLY=${STRIPE_PRICE_ID_PRO_MONTHLY:-}
+STRIPE_PRICE_ID_PRO_YEARLY=${STRIPE_PRICE_ID_PRO_YEARLY:-}
+BILLING_PREVIEW_EMAILS=${BILLING_PREVIEW_EMAILS:-}
 EOF
 }
 # public_worker_config_ok — what a public worker cannot run without. Prints
@@ -681,6 +691,14 @@ fi
 # after pass 1 has redeployed PocketBase is the expensive time to find out.
 if awk '$1=="worker" && $4=="public" {f=1} END {exit !f}' <<<"$NODES"; then
   public_worker_config_ok || { echo "Aborting before any node was touched."; exit 1; }
+fi
+
+# Stripe billing is all or none (#681): a partial set would leave billing off
+# without a word, so it stops here, before any node is touched.
+if grep -qE '^[[:space:]]*web([[:space:]]|$)' <<<"$NODES"; then
+  STRIPE_SECRET_KEY="${STRIPE_SECRET_KEY:-}" STRIPE_WEBHOOK_SECRET="${STRIPE_WEBHOOK_SECRET:-}" \
+    STRIPE_PRICE_ID_PRO_MONTHLY="${STRIPE_PRICE_ID_PRO_MONTHLY:-}" STRIPE_PRICE_ID_PRO_YEARLY="${STRIPE_PRICE_ID_PRO_YEARLY:-}" \
+    bash "$(dirname "$0")/billing-env-check.sh" || { echo "Aborting before any node was touched."; exit 1; }
 fi
 
 # Pass 1 — pocketbase, wherever it appears in NODES.

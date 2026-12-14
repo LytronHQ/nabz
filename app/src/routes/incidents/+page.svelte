@@ -59,18 +59,24 @@
 			<button
 				class:on={filter === 'all'}
 				aria-pressed={filter === 'all'}
-				onclick={() => setFilter('all')}>All</button
+				onclick={() => setFilter('all')}
 			>
+				All
+			</button>
 			<button
 				class:on={filter === 'open'}
 				aria-pressed={filter === 'open'}
-				onclick={() => setFilter('open')}>Open</button
+				onclick={() => setFilter('open')}
 			>
+				Open
+			</button>
 			<button
 				class:on={filter === 'resolved'}
 				aria-pressed={filter === 'resolved'}
-				onclick={() => setFilter('resolved')}>Resolved</button
+				onclick={() => setFilter('resolved')}
 			>
+				Resolved
+			</button>
 		</div>
 	{/snippet}
 </PageHeader>
@@ -89,25 +95,29 @@
 					<h3>
 						<a
 							href={resolve('/incidents/[id]', { id: inc.id })}
-							style="color:inherit;text-decoration:none">{inc.monitor}</a
+							style="color:inherit;text-decoration:none"
 						>
+							{inc.monitor}
+						</a>
 					</h3>
 					{#if inc.resolved_at}
-						<span class="dur mut"
-							>{formatDuration(durationSeconds(inc.started_at, inc.resolved_at))}</span
-						>
+						<span class="dur mut">
+							{formatDuration(durationSeconds(inc.started_at, inc.resolved_at))}
+						</span>
 					{:else}
-						<span class="dur down-txt"
-							>● {formatDuration(durationSeconds(inc.started_at, null))} ongoing</span
-						>
+						<span class="dur down-txt">
+							● {formatDuration(durationSeconds(inc.started_at, null))} ongoing
+						</span>
 					{/if}
 				</div>
 				<div class="row2">
 					<span><b>Monitor</b> {inc.monitor}</span>
 					{#if inc.cause}<span><b>Cause</b> {inc.cause}</span>{/if}
 					<span><b>Started</b> {formatRelativeTime(inc.started_at)}</span>
-					{#if inc.resolved_at}<span><b>Resolved</b> {formatRelativeTime(inc.resolved_at)}</span
-						>{/if}
+					{#if inc.resolved_at}<span>
+							<b>Resolved</b>
+							{formatRelativeTime(inc.resolved_at)}
+						</span>{/if}
 				</div>
 			</div>
 		</div>

@@ -44,6 +44,12 @@ services:
       # nabz.sh's Free/Pro limits (#694); unset on a self-hosted fleet, which then
       # has no limits. remote-deploy.sh writes it from the env file.
       - HOSTED_PLANS=${HOSTED_PLANS:-}
+      # Stripe billing (#681): all four or none; none = billing off.
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - STRIPE_PRICE_ID_PRO_MONTHLY=${STRIPE_PRICE_ID_PRO_MONTHLY:-}
+      - STRIPE_PRICE_ID_PRO_YEARLY=${STRIPE_PRICE_ID_PRO_YEARLY:-}
+      - BILLING_PREVIEW_EMAILS=${BILLING_PREVIEW_EMAILS:-}
       # Leave NODE_ENV unset over plain http (secure cookies would break login);
       # set NODE_ENV=production once the app is behind TLS.
       - NODE_ENV=${NODE_ENV:-}

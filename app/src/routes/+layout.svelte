@@ -4,15 +4,21 @@
 	import { UserNav } from '#lib/components/common/user-nav/index.js';
 	import { Toaster } from '#lib/components/common/index.js';
 	import { UpdateBanner } from '#lib/components/common/update-banner/index.js';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
 	import { watchThemeColor } from '#lib/utils/window-chrome.js';
+	import { canonicalOrigin, indexablePaths } from '#lib/seo.js';
+	import { isCountedPath, loadBeacon, mayCount } from '#lib/analytics.js';
 	import '../app.css';
 
 	let { data, children } = $props();
 	let { user } = $derived(data);
+	let origin = $derived(canonicalOrigin(page.url));
+	// The hosted list is the superset; which of them this install links to is the
+	// sitemap's concern (#730).
+	let indexable = $derived(indexablePaths(true).includes(page.url.pathname));
 	// A public status page (#679) looks the same to everyone: no app shell, even
 	// for a signed-in visitor, so an owner sees exactly what their customers see.
 	// /pricing and /tools (#682, #684) carry their own public header the same way.
@@ -38,6 +44,26 @@
 	function onKeydown(e: KeyboardEvent) {
 		if (e.key === 'Escape') navOpen = false;
 	}
+	// Visit counts (#731). `counting` is true only in a document whose script is loaded.
+	let counting = false;
+	onMount(() => {
+		counting = mayCount({
+			token: data.analyticsToken,
+			signedIn: !!data.user,
+			path: page.url.pathname,
+			origin: location.origin,
+			referrer: document.referrer
+		});
+		if (counting) loadBeacon(document, data.analyticsToken);
+	});
+	// Leaving the public pages drops the script's document, so it never runs while
+	// the address bar shows a private one.
+	beforeNavigate((nav) => {
+		if (!counting || nav.willUnload || !nav.to || isCountedPath(nav.to.url.pathname)) return;
+		nav.cancel();
+		location.assign(nav.to.url.href);
+	});
+
 	// The installed app's window buttons take the strip's colour (#635).
 	onMount(() => watchThemeColor());
 
@@ -48,6 +74,15 @@
 </script>
 
 <svelte:window onkeydown={onKeydown} />
+
+<svelte:head>
+	<meta property="og:image" content="{origin}/og-image.png" />
+	<meta name="twitter:image" content="{origin}/og-image.png" />
+	{#if indexable}
+		<link rel="canonical" href="{origin}{page.url.pathname}" />
+		<meta property="og:url" content="{origin}{page.url.pathname}" />
+	{/if}
+</svelte:head>
 
 <Toaster />
 <UpdateBanner />
@@ -64,8 +99,10 @@
 			stroke="#fff"
 			stroke-width="2.4"
 			stroke-linecap="round"
-			stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7H21"></path></svg
+			stroke-linejoin="round"
 		>
+			<path d="M3 12h4l2.5-7 5 14 2.5-7H21"></path>
+		</svg>
 	</span>
 	<b>nabz</b>
 </div>
@@ -85,8 +122,10 @@
 					fill="none"
 					stroke="currentColor"
 					stroke-width="2"
-					stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"></path></svg
+					stroke-linecap="round"
 				>
+					<path d="M3 6h18M3 12h18M3 18h18"></path>
+				</svg>
 			</button>
 			<a class="brand" href={resolve('dashboard')}>
 				<span class="mark">
@@ -96,8 +135,10 @@
 						stroke="#fff"
 						stroke-width="2.4"
 						stroke-linecap="round"
-						stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7H21"></path></svg
+						stroke-linejoin="round"
 					>
+						<path d="M3 12h4l2.5-7 5 14 2.5-7H21"></path>
+					</svg>
 				</span>
 				<b>nabz</b>
 			</a>

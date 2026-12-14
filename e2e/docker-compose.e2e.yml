@@ -12,7 +12,7 @@ name: monitors-e2e
 services:
   pocketbase:
     # The SAME image production runs: built from deploy/pocketbase/Dockerfile at the
-    # version deploy/environments/production.vars pins (#613). It was a third-party
+    # version deploy/environments/example.vars pins (#613). It was a third-party
     # :latest (0.40.4) while production ran 0.28.4, so e2e tested a PocketBase that
     # behaved differently (#609's avatar download, #619's OAuth secret bug) and
     # moved without a commit. setup.sh and Playwright's global setup export
@@ -51,6 +51,11 @@ services:
     # Published so the host-side test can read the webhook receiver back.
     ports:
       - '${E2E_FIXTURE_PORT:-8788}:8080'
+    environment:
+      # The fake Stripe (#681): its Checkout and Portal pages are opened by the
+      # browser on the host, and its webhooks go to the web over the network.
+      - STRIPE_FAKE_PUBLIC_URL=http://127.0.0.1:${E2E_FIXTURE_PORT:-8788}
+      - STRIPE_FAKE_WEBHOOK_URL=http://web:3000/api/billing/webhook
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/health']
       interval: 3s
@@ -199,6 +204,19 @@ services:
       - VAPID_PUBLIC_KEY=${E2E_VAPID_PUBLIC_KEY:-}
       # The hosted Free/Pro limits (#694); unset, every account is unlimited.
       - HOSTED_PLANS=true
+      # Visit counts (#731); the spec answers the script request itself.
+      - WEB_ANALYTICS_TOKEN=e2e-token
+      # Billing (#681) against the fixture's fake Stripe. Pro stays off sale
+      # (PRO_ON_SALE), so only the preview domain is offered it; every other
+      # account sees the plan card exactly as without Stripe.
+      - STRIPE_SECRET_KEY=rk_test_e2e
+      - STRIPE_WEBHOOK_SECRET=whsec_e2e
+      - STRIPE_PRICE_ID_PRO_MONTHLY=price_e2e_monthly
+      - STRIPE_PRICE_ID_PRO_YEARLY=price_e2e_yearly
+      - STRIPE_API_BASE=http://fixture:8080/stripe
+      - BILLING_PREVIEW_EMAILS=@billing.e2e.local
+      # Lets billing.spec.ts run the hourly plan lapse (/internal/plan-lapse) now.
+      - HEALTH_DEBUG_TOKEN=e2e-health-token
     ports:
       - '${E2E_WEB_PORT:-4390}:3000'
 

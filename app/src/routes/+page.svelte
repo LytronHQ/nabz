@@ -56,8 +56,10 @@
 						stroke="#fff"
 						stroke-width="2.4"
 						stroke-linecap="round"
-						stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7H21"></path></svg
+						stroke-linejoin="round"
 					>
+						<path d="M3 12h4l2.5-7 5 14 2.5-7H21"></path>
+					</svg>
 				</span>
 				<b>nabz</b>
 			</a>
@@ -108,10 +110,10 @@
 				     item, so on a phone the sentence broke into three columns (#695). -->
 				<p class="lp-beta">
 					<span class="dot"></span>
-					<span
-						>No signup — watch it work, then <a href={resolve('signup')}>create an account</a> to keep
-						it on the Free plan.</span
-					>
+					<span>
+						No signup — watch it work, then <a href={resolve('signup')}>create an account</a> to keep
+						it on the Free plan.
+					</span>
 				</p>
 			</div>
 
@@ -168,9 +170,9 @@
 				<div class="lp-feature">
 					<h3>DNS</h3>
 					<p>
-						Check that a name resolves to the answer you expect — <b
-							>A / AAAA / CNAME / MX / TXT / NS</b
-						> — from the system resolver or one you name.
+						Check that a name resolves to the answer you expect — <b>
+							A / AAAA / CNAME / MX / TXT / NS
+						</b> — from the system resolver or one you name.
 					</p>
 				</div>
 				<div class="lp-feature">
@@ -347,8 +349,10 @@
 						stroke="#fff"
 						stroke-width="2.4"
 						stroke-linecap="round"
-						stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7H21"></path></svg
+						stroke-linejoin="round"
 					>
+						<path d="M3 12h4l2.5-7 5 14 2.5-7H21"></path>
+					</svg>
 				</span>
 				<b>nabz</b>
 			</div>

@@ -20,7 +20,7 @@ async function signInAs(page: Page, email: string, password: string) {
 	await expect(page).toHaveURL(/\/dashboard|\/change-password/);
 }
 
-// fetch inside the page, not page.request: see the 2026-11-03 note in CLAUDE.md.
+// fetch inside the page, not page.request: the Secure cookie is not sent otherwise.
 async function addMonitor(page: Page, name: string) {
 	return page.evaluate(
 		async ({ name, target }) => {

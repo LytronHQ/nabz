@@ -8,7 +8,7 @@
 # commit. It checks:
 #   1. the compose file builds PocketBase from deploy/pocketbase (production's
 #      Dockerfile), with no third-party or :latest image
-#   2. `setup.sh pb-version` is production's PB_VERSION (production.vars)
+#   2. `setup.sh pb-version` is production's PB_VERSION (example.vars)
 #   3. E2E_PB_VERSION overrides it, to try an upgrade on e2e first
 #   4. Playwright's global setup exports it, for specs that run compose themselves
 set -euo pipefail
@@ -27,11 +27,14 @@ grep -q 'PB_VERSION: ${E2E_PB_VERSION' <<<"$pb_block" || fail "the build does no
 ran=$((ran + 1))
 
 # 2
-want="$(sed -n 's/^PB_VERSION=//p' "$ROOT/deploy/environments/production.vars")"
-[ -n "$want" ] || fail "no PB_VERSION in production.vars"
+want="$(sed -n 's/^PB_VERSION=//p' "$ROOT/deploy/environments/example.vars")"
+[ -n "$want" ] || fail "no PB_VERSION in example.vars"
 got="$(env -u E2E_PB_VERSION bash "$HERE/setup.sh" pb-version)"
 [ "$got" = "$want" ] || fail "setup.sh pb-version says $got, production runs $want"
 ran=$((ran + 1))
+# the public snapshot only has example.vars (#718), so the two must agree
+[ "$(sed -n 's/^PB_VERSION=//p' "$ROOT/deploy/environments/example.vars")" = "$want" ] \
+  || fail "example.vars PB_VERSION differs from production's $want"
 
 # 3
 [ "$(E2E_PB_VERSION=9.9.9 bash "$HERE/setup.sh" pb-version)" = 9.9.9 ] || fail "E2E_PB_VERSION is not honoured"

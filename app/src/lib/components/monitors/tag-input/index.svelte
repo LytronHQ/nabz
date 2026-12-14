@@ -34,16 +34,18 @@
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 <div class="tag-input form-input" onclick={() => input!.focus()}>
 	{#each tags as t (t)}
-		<span class="tag-chip"
-			>{t}<button
+		<span class="tag-chip">
+			{t}<button
 				type="button"
 				onclick={(e) => {
 					e.stopPropagation();
 					remove(t);
 				}}
-				aria-label={`Remove ${t}`}>×</button
-			></span
-		>
+				aria-label={`Remove ${t}`}
+			>
+				×
+			</button>
+		</span>
 	{/each}
 	<input
 		bind:this={input}

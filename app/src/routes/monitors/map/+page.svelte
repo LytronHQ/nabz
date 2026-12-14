@@ -14,14 +14,20 @@
 >
 	{#snippet actions()}
 		<div class="seg">
-			<button class:on={mode === 'tag'} aria-pressed={mode === 'tag'} onclick={() => (mode = 'tag')}
-				>By tag</button
+			<button
+				class:on={mode === 'tag'}
+				aria-pressed={mode === 'tag'}
+				onclick={() => (mode = 'tag')}
 			>
+				By tag
+			</button>
 			<button
 				class:on={mode === 'domain'}
 				aria-pressed={mode === 'domain'}
-				onclick={() => (mode = 'domain')}>By domain</button
+				onclick={() => (mode = 'domain')}
 			>
+				By domain
+			</button>
 		</div>
 	{/snippet}
 </PageHeader>

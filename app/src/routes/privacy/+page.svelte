@@ -2,7 +2,7 @@
 	import LegalPage from '#lib/components/legal/legal-page.svelte';
 </script>
 
-<LegalPage title="Privacy Policy" lastUpdated="2026-11-03">
+<LegalPage title="Privacy Policy" lastUpdated="2026-12-14">
 	<h2>Who we are</h2>
 	<p>
 		nabz ("we", "us") is an uptime-monitoring service run by Lytron Systems Ltd and operated from
@@ -105,9 +105,9 @@
 		If you are in the UK or the EU/EEA (or a comparable jurisdiction) you have the right to access,
 		correct, export, or delete your personal data, and to object to or restrict certain processing.
 		You can change your email, display name, and password from your account page. To delete your
-		account or exercise any other of these rights, contact <a href="mailto:privacy@nabz.sh"
-			>privacy@nabz.sh</a
-		>.
+		account or exercise any other of these rights, contact <a href="mailto:privacy@nabz.sh">
+			privacy@nabz.sh
+		</a>.
 	</p>
 
 	<h2>Cookies</h2>
@@ -116,6 +116,14 @@
 		security cookie for the sign-in flow, and — only if you use the anonymous trial — an encrypted
 		session cookie holding the opaque trial token. We do not use advertising or third-party tracking
 		cookies.
+	</p>
+
+	<h2>Visit statistics</h2>
+	<p>
+		On our public pages, for visitors who are not signed in, we count visits with Cloudflare Web
+		Analytics: which page was opened, which site you came from, and general facts such as country,
+		browser and load time. It sets no cookie and does not follow you across sites. It is never
+		loaded on status pages, in the signed-in app, or on check-in addresses.
 	</p>
 
 	<h2>Changes</h2>

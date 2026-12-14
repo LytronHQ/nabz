@@ -62,6 +62,11 @@
 			<div class="value">{u.usersWithChannel}</div>
 			<div class="delta mut">set up alerting</div>
 		</div>
+		<div class="card stat">
+			<div class="label">Kept after 7d</div>
+			<div class="value">{u.activeAfterWeek.kept}</div>
+			<div class="delta mut">of {u.activeAfterWeek.of} older accounts, still monitoring</div>
+		</div>
 	</div>
 </section>
 
@@ -166,39 +171,40 @@
 		<div style="overflow-x:auto">
 			<table class="data-table">
 				<thead>
-					<tr
-						><th>Node</th><th class="r">Workers</th><th class="r">Queue</th><th class="r">Lag</th
-						><th>Leader</th><th class="r">Heartbeat</th><th>Health</th></tr
-					>
+					<tr>
+						<th>Node</th><th class="r">Workers</th><th class="r">Queue</th><th class="r">
+							Lag
+						</th><th>Leader</th><th class="r">Heartbeat</th><th>Health</th>
+					</tr>
 				</thead>
 				<tbody>
 					{#each fleet as z, i (i)}
 						<tr>
-							<td
-								><b>{z.zone}</b>{#if z.isEvaluator}<span class="mut" style="font-size:11px">
-										· evaluator</span
-									>{/if}</td
-							>
+							<td>
+								<b>{z.zone}</b>{#if z.isEvaluator}<span class="mut" style="font-size:11px">
+										· evaluator
+									</span>{/if}
+							</td>
 							<td class="r val">{z.isEvaluator ? '—' : z.workers}</td>
 							<td class="r val">{z.isEvaluator ? '—' : z.queueDepth}</td>
 							<td class="r val">{z.isEvaluator ? '—' : formatDuration(z.scheduleLagSeconds)}</td>
 							<td class="val mut" style="font-size:12px">{z.worker || '—'}</td>
 							<td class="r val mut">{formatRelativeTime(z.updated, now)}</td>
-							<td
-								><Pill
+							<td>
+								<Pill
 									tone={z.healthy ? 'up' : 'down'}
 									live={z.healthy}
 									label={z.healthy ? 'Healthy' : 'Stale'}
-								/></td
-							>
+								/>
+							</td>
 						</tr>
 					{/each}
 					{#if fleet.length === 0}
-						<tr
-							><td colspan="6" class="mut" style="padding:16px;font-size:13px"
-								>No nodes reporting yet.</td
-							></tr
-						>
+						<tr>
+							<td colspan="6" class="mut" style="padding:16px;font-size:13px">
+								No nodes reporting yet.
+							</td>
+						</tr>
 					{/if}
 				</tbody>
 			</table>

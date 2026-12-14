@@ -224,3 +224,60 @@ test('/canary answers until it is switched down, then drops the connection (#598
 	assert.equal((await fetch(`${BASE}/canary/up`, { method: 'POST' })).status, 200);
 	assert.equal((await fetch(`${BASE}/canary`)).status, 204);
 });
+
+// The fake Stripe (#681). Its webhook delivery is not reached here (no web), so
+// these cover what it refuses and what it signs.
+const stripeApi = (path, init = {}) =>
+	fetch(`${BASE}/stripe${path}`, {
+		...init,
+		headers: { authorization: 'Bearer rk_test_e2e', 'stripe-version': 'x', ...(init.headers || {}) }
+	});
+const checkoutForm = (over = {}) =>
+	new URLSearchParams({
+		mode: 'subscription',
+		'line_items[0][price]': 'price_e2e_monthly',
+		'line_items[0][quantity]': '1',
+		'managed_payments[enabled]': 'true',
+		'metadata[user_id]': 'u1',
+		'subscription_data[metadata][user_id]': 'u1',
+		success_url: 'http://x/ok',
+		cancel_url: 'http://x/no',
+		...over
+	});
+
+test('fake Stripe refuses a wrong key, no Managed Payments, or an unknown price', async () => {
+	const bad = await fetch(`${BASE}/stripe/v1/checkout/sessions`, {
+		method: 'POST',
+		headers: { authorization: 'Bearer sk_test_other', 'stripe-version': 'x' },
+		body: checkoutForm()
+	});
+	assert.equal(bad.status, 401);
+	const noMp = checkoutForm();
+	noMp.delete('managed_payments[enabled]');
+	assert.equal(
+		(await stripeApi('/v1/checkout/sessions', { method: 'POST', body: noMp })).status,
+		400
+	);
+	const price = checkoutForm({ 'line_items[0][price]': 'price_nope' });
+	assert.equal(
+		(await stripeApi('/v1/checkout/sessions', { method: 'POST', body: price })).status,
+		400
+	);
+});
+
+test('fake Stripe creates a session and reads it back with managed_payments.enabled', async () => {
+	const created = await (
+		await stripeApi('/v1/checkout/sessions', { method: 'POST', body: checkoutForm() })
+	).json();
+	assert.match(created.url, /\/stripe\/checkout\/cs_test_/);
+	const back = await (await stripeApi(`/v1/checkout/sessions/${created.id}`)).json();
+	assert.equal(back.managed_payments.enabled, true);
+	assert.equal(back.metadata.user_id, 'u1');
+});
+
+test('fake Stripe signs webhooks as Stripe does', async () => {
+	const { sign } = await import('./stripe.mjs');
+	const { createHmac } = await import('node:crypto');
+	const want = createHmac('sha256', 'whsec_e2e').update('1700000000.{}').digest('hex');
+	assert.equal(sign('{}', 'whsec_e2e', 1700000000), `t=1700000000,v1=${want}`);
+});

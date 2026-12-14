@@ -16,9 +16,22 @@ PROJECT="cfroll$$"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 cleanup() {
   [ -z "${WATCH:-}" ] || kill "$WATCH" 2>/dev/null || echo "watcher $WATCH already gone"
-  docker compose -p "$PROJECT" -f "$WORK/deploy/pocketbase.yml" --profile tunnel down -t 1 >/dev/null 2>&1 \
+  # CF_IMAGE is only exported inside the subshells, and without it the file does
+  # not resolve: `down` failed every run and the containers stayed (#743).
+  CF_IMAGE=busybox:1.36 docker compose -p "$PROJECT" -f "$WORK/deploy/pocketbase.yml" --profile tunnel down -t 1 >/dev/null 2>&1 \
     || echo "cleanup: compose down failed for $PROJECT" >&2
   rm -rf "$WORK"
+  # A query that fails prints nothing, which must not read as "nothing left".
+  local left nets
+  if ! left="$(docker ps -aq --filter "label=com.docker.compose.project=$PROJECT")" \
+    || ! nets="$(docker network ls -q --filter "label=com.docker.compose.project=$PROJECT")"; then
+    echo "FAIL: cannot ask Docker what $PROJECT left behind" >&2
+    exit 1
+  fi
+  if [ -n "$left$nets" ]; then
+    echo "FAIL: $PROJECT left containers or a network behind" >&2
+    exit 1
+  fi
 }
 trap cleanup EXIT
 

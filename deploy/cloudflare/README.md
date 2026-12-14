@@ -7,12 +7,26 @@ version control ([`app/wrangler.toml`](../../app/wrangler.toml)), not a hosting 
 
 ## Deploy
 
-`deploy-web` in GitHub Actions: build, `wrangler deploy`, push the secrets with
+`deploy-web` in GitHub Actions: build (`npm run build:cf`), check the built Worker
+(`npm run check:worker`), `wrangler deploy`, push the secrets with
 `wrangler secret bulk`, then assert an unauthenticated request to PocketBase is
 refused.
 
 `[env.staging]` in `wrangler.toml` is a separate Worker on `workers.dev` with its
 own PocketBase — deployed by setting the environment's `WRANGLER_ENV=staging`.
+
+Since `@sveltejs/adapter-cloudflare` 9 the environment is chosen at **build**
+time, by `CLOUDFLARE_ENV`. The build writes one flattened config for that
+environment to `.svelte-kit/cloudflare/worker/wrangler.json` and points
+`.wrangler/deploy/config.json` at it; `wrangler deploy` then uses that file and
+**ignores `--env`**. A build without `CLOUDFLARE_ENV=staging` followed by
+`wrangler deploy --env staging` deploys the *production* Worker name, routes and
+vars. `deploy-web` passes `WRANGLER_ENV` as `CLOUDFLARE_ENV` to the build, and
+`check:worker` refuses a build made for another environment. `wrangler secret`
+still reads `wrangler.toml` and keeps `--env`.
+
+Locally: `CLOUDFLARE_ENV=staging npm run build:cf`, then
+`CLOUDFLARE_ENV=staging npm run check:worker` and `npx wrangler deploy --dry-run`.
 
 ## We do NOT use Workers Builds (the git integration)
 
@@ -40,14 +54,15 @@ Cloudflare config at all — which made it look like a dependency problem when i
 was nothing of the kind.
 
 **2. The build command had no `ADAPTER`.** The default `npm run build` leaves
-`ADAPTER` unset, and [`app/svelte.config.js`](../../app/svelte.config.js) falls
+`ADAPTER` unset, and [`app/vite.config.ts`](../../app/vite.config.ts) falls
 through to `adapter-auto`. That build **succeeds** and emits no `_worker.js`, so
 `wrangler.toml`'s `main` points at nothing and the breakage surfaces at deploy
-time instead of build time.
+time instead of build time. (Then; `main` is gone since adapter 9, which sets the
+entry itself.)
 
 If it is ever reconnected on purpose, it needs a root directory of `app`, a build
-command of `ADAPTER=cloudflare npm run build`, and a deploy command of
-`npx wrangler deploy` — and the debuggability cost above still applies.
+command of `npm run build:cf` (with `CLOUDFLARE_ENV` for staging), and a deploy
+command of `npx wrangler deploy` — and the debuggability cost above still applies.
 
 ## Config split
 

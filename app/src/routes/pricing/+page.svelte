@@ -40,9 +40,9 @@
 
 		<p class="pr-compare">
 			How nabz compares:
-			{#each COMPETITORS as c, i (c.slug)}<a href={resolve('/compare/[slug]', { slug: c.slug })}
-					>nabz vs {c.name}</a
-				>{i < COMPETITORS.length - 1 ? ' · ' : ''}{/each}
+			{#each COMPETITORS as c, i (c.slug)}<a href={resolve('/compare/[slug]', { slug: c.slug })}>
+					nabz vs {c.name}
+				</a>{i < COMPETITORS.length - 1 ? ' · ' : ''}{/each}
 		</p>
 
 		<footer class="pr-foot">

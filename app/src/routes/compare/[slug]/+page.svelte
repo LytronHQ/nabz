@@ -54,9 +54,11 @@
 		<PublicHeader />
 		<h1>nabz vs {c.name}</h1>
 		<p class="cp-lead">
-			nabz is open source under the AGPL. Run it on your own servers for free, or use the hosted
-			version: Free, or Pro at ${pro.priceMonthlyUsd} a month. Here is how the plans line up, and where
-			{c.name} is ahead.
+			{c.lead ??
+				'nabz is open source under the AGPL. Run it on your own servers for free, or use the hosted version.'}
+			Hosted nabz is Free, or Pro at ${pro.priceMonthlyUsd} a month{PRO_ON_SALE
+				? ''
+				: ' (not on sale yet)'}. Here is how the plans line up, and where {c.name} is ahead.
 		</p>
 
 		<div class="cp-cols">
@@ -87,9 +89,8 @@
 		</div>
 		<p class="cp-source">
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- an external competitor URL from compare.ts -->
-			{c.name}'s figures are from <a href={c.pricingUrl} rel="noopener">its pricing page</a>, read
-			on
-			{checked}. Prices change; check theirs before you decide.
+			{c.name}'s figures are from <a href={c.source.url} rel="noopener">{c.source.name}</a>, read on
+			{checked}. They change; check theirs before you decide.
 		</p>
 
 		<h2>Where {c.name} is ahead</h2>
@@ -99,40 +100,46 @@
 
 		<h2>Where nabz is different</h2>
 		<ul class="cp-list">
-			<li>
-				The code is open source (AGPL-3.0). You can read it, run it yourself at no cost, and change
-				it.
-			</li>
-			<li>
-				The hosted Pro plan is ${pro.priceMonthlyUsd} a month for {pro.monitors} monitors checked every
-				{pro.minIntervalSeconds} seconds.
-			</li>
-			<li>
-				When a check fails because of nabz's own network, the check is marked "not counted" and does
-				not lower your uptime.
-			</li>
+			{#if c.different}
+				{#each c.different as d (d)}<li>{d}</li>{/each}
+			{:else}
+				<li>
+					The code is open source (AGPL-3.0). You can read it, run it yourself at no cost, and
+					change it.
+				</li>
+				<li>
+					The hosted Pro plan is ${pro.priceMonthlyUsd} a month for {pro.monitors} monitors checked every
+					{pro.minIntervalSeconds} seconds.
+				</li>
+				<li>
+					When a check fails because of nabz's own network, the check is marked "not counted" and
+					does not lower your uptime.
+				</li>
+			{/if}
 		</ul>
 
-		<h2>What both do</h2>
-		<p class="cp-text">
-			Both confirm an outage before alerting. nabz waits until its zones agree that a service is
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- an external competitor URL from compare.ts -->
-			down. {c.name}: "<a href={c.confirmation.url} rel="noopener">{c.confirmation.text}</a>"
-		</p>
+		{#if c.confirmation}
+			<h2>What both do</h2>
+			<p class="cp-text">
+				Both confirm an outage before alerting. nabz waits until its zones agree that a service is
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- an external competitor URL from compare.ts -->
+				down. {c.name}: "<a href={c.confirmation.url} rel="noopener">{c.confirmation.text}</a>"
+			</p>
+		{/if}
 
 		<div class="cp-cta">
 			<a class="btn btn-primary" href={resolve('/signup')}>Start free</a>
-			<a class="btn btn-ghost" href="https://github.com/LytronHQ/nabz" rel="noopener"
-				>Self-host it</a
-			>
+			<a class="btn btn-ghost" href="https://github.com/LytronHQ/nabz" rel="noopener">
+				Self-host it
+			</a>
 			<a class="cp-more" href={resolve('/pricing')}>See pricing</a>
 		</div>
 
 		{#if others.length}
 			<p class="cp-others">
-				Also: {#each others as o, i (o.slug)}<a href={resolve('/compare/[slug]', { slug: o.slug })}
-						>nabz vs {o.name}</a
-					>{i < others.length - 1 ? ', ' : ''}{/each}
+				Also: {#each others as o, i (o.slug)}<a href={resolve('/compare/[slug]', { slug: o.slug })}>
+						nabz vs {o.name}
+					</a>{i < others.length - 1 ? ', ' : ''}{/each}
 			</p>
 		{/if}
 	</div>

@@ -1,5 +1,5 @@
 import type { LayoutServerLoad } from './$types';
-import { ADMIN_EMAILS } from '$app/env/private';
+import { ADMIN_EMAILS, WEB_ANALYTICS_TOKEN } from '$app/env/private';
 import { isAdminUser } from '#lib/server/admin.js';
 
 export const load: LayoutServerLoad = async ({ locals, url }) => {
@@ -13,6 +13,8 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 		user: locals.user,
 		// Drives the admin-only nav link. The /admin routes gate server-side
 		// regardless — this just decides whether to show the link.
-		isAdmin: isAdminUser(locals.user, ADMIN_EMAILS)
+		isAdmin: isAdminUser(locals.user, ADMIN_EMAILS),
+		// Public by nature: it is written into the page it counts (#731).
+		analyticsToken: WEB_ANALYTICS_TOKEN
 	};
 };

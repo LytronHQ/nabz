@@ -58,8 +58,10 @@
 											type="button"
 											class="m-tag"
 											onclick={() => ontag?.({ tag: t })}
-											title="Filter by {t}">{t}</button
+											title="Filter by {t}"
 										>
+											{t}
+										</button>
 									{/each}
 								</div>
 							{/if}
@@ -78,8 +80,10 @@
 						<!-- A timestamp, not a status — muted, never red/green (reserved for up/down). -->
 						<td class="r val mut">
 							{#if item.lastDowntime}{formatRelativeTime(item.lastDowntime)}{:else}<span
-									class="ld-none">No incidents recorded</span
-								>{/if}
+									class="ld-none"
+								>
+									No incidents recorded
+								</span>{/if}
 						</td>
 						<td class="r">
 							<div class="row-actions">

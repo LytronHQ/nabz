@@ -84,6 +84,18 @@
       },
       {
         "hidden": false,
+        "id": "number_ivlapse1",
+        "max": null,
+        "min": null,
+        "name": "interval_before_lapse",
+        "onlyInt": true,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "type": "number"
+      },
+      {
+        "hidden": false,
         "id": "json000000005",
         "maxSize": 2000000,
         "name": "zones",
@@ -2323,6 +2335,90 @@
         "presentable": false,
         "required": false,
         "system": false,
+        "autogeneratePattern": "",
+        "id": "subs_stcust01",
+        "max": 255,
+        "min": 0,
+        "name": "stripe_customer_id",
+        "pattern": "",
+        "primaryKey": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "autogeneratePattern": "",
+        "id": "subs_stsub001",
+        "max": 255,
+        "min": 0,
+        "name": "stripe_subscription_id",
+        "pattern": "",
+        "primaryKey": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "autogeneratePattern": "",
+        "id": "subs_stprice1",
+        "max": 255,
+        "min": 0,
+        "name": "stripe_price_id",
+        "pattern": "",
+        "primaryKey": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "id": "subs_cancelpe",
+        "name": "cancel_at_period_end",
+        "type": "bool"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "id": "subs_ended001",
+        "max": "",
+        "min": "",
+        "name": "ended_at",
+        "type": "date"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "id": "subs_refund01",
+        "max": "",
+        "min": "",
+        "name": "refunded_at",
+        "type": "date"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "id": "subs_lapse001",
+        "max": "",
+        "min": "",
+        "name": "lapse_applied_at",
+        "type": "date"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
         "id": "subs_created1",
         "name": "created",
         "onCreate": true,
@@ -2342,7 +2438,9 @@
       }
     ],
     "indexes": [
-      "CREATE UNIQUE INDEX `idx_subscriptions_user` ON `subscriptions` (`user`)"
+      "CREATE UNIQUE INDEX `idx_subscriptions_user` ON `subscriptions` (`user`)",
+      "CREATE INDEX `idx_subscriptions_stripe_customer` ON `subscriptions` (`stripe_customer_id`)",
+      "CREATE INDEX `idx_subscriptions_stripe_sub` ON `subscriptions` (`stripe_subscription_id`)"
     ]
   },
   {
@@ -2464,6 +2562,141 @@
     "indexes": [
       "CREATE UNIQUE INDEX `idx_status_pages_slug` ON `status_pages` (`slug`)",
       "CREATE INDEX `idx_status_pages_user` ON `status_pages` (`user`)"
+    ]
+  },
+  {
+    "id": "billingevents01",
+    "name": "billing_events",
+    "type": "base",
+    "system": false,
+    "listRule": "@request.auth.collectionName = \"service_accounts\"",
+    "viewRule": "@request.auth.collectionName = \"service_accounts\"",
+    "createRule": "@request.auth.collectionName = \"service_accounts\"",
+    "updateRule": null,
+    "deleteRule": null,
+    "fields": [
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": true,
+        "system": true,
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "id": "text_bevid0001",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "primaryKey": true,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "autogeneratePattern": "",
+        "id": "text_bevevent1",
+        "max": 255,
+        "min": 0,
+        "name": "event_id",
+        "pattern": "",
+        "primaryKey": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "autogeneratePattern": "",
+        "id": "text_bevtype01",
+        "max": 255,
+        "min": 0,
+        "name": "type",
+        "pattern": "",
+        "primaryKey": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "autogeneratePattern": "",
+        "id": "text_bevuser01",
+        "max": 15,
+        "min": 0,
+        "name": "user_id",
+        "pattern": "",
+        "primaryKey": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "id": "bool_bevattr01",
+        "name": "attributed",
+        "type": "bool"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "autogeneratePattern": "",
+        "id": "text_bevsub001",
+        "max": 255,
+        "min": 0,
+        "name": "subscription",
+        "pattern": "",
+        "primaryKey": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "autogeneratePattern": "",
+        "id": "text_bevcust01",
+        "max": 255,
+        "min": 0,
+        "name": "customer",
+        "pattern": "",
+        "primaryKey": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "autogeneratePattern": "",
+        "id": "text_bevnote01",
+        "max": 500,
+        "min": 0,
+        "name": "note",
+        "pattern": "",
+        "primaryKey": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "id": "autodate_bevcr1",
+        "name": "created",
+        "onCreate": true,
+        "onUpdate": false,
+        "type": "autodate"
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX `idx_billing_events_event` ON `billing_events` (`event_id`)",
+      "CREATE INDEX `idx_billing_events_user` ON `billing_events` (`user_id`)"
     ]
   }
 ]

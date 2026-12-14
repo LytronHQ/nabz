@@ -22,5 +22,20 @@ export const variables = defineEnvVars({
 	VAPID_PUBLIC_KEY: { schema: (input) => input ?? '' },
 	// "true" on nabz's own hosted environments only (#694): it turns on the Free and
 	// Pro limits. Unset, as on any self-hosted install, every account is unlimited.
-	HOSTED_PLANS: { schema: (input) => input ?? '' }
+	HOSTED_PLANS: { schema: (input) => input ?? '' },
+	// Cloudflare Web Analytics site token for the public pages (#731). Unset, as on
+	// any self-hosted install, nothing is loaded and no visit is counted.
+	WEB_ANALYTICS_TOKEN: { schema: (input) => input ?? '' },
+	// Billing through Stripe Managed Payments (#681). All four or none: none means
+	// billing is off, and a partial set fails deploy-web before it ships.
+	STRIPE_SECRET_KEY: { schema: (input) => input ?? '' },
+	STRIPE_WEBHOOK_SECRET: { schema: (input) => input ?? '' },
+	STRIPE_PRICE_ID_PRO_MONTHLY: { schema: (input) => input ?? '' },
+	STRIPE_PRICE_ID_PRO_YEARLY: { schema: (input) => input ?? '' },
+	// Only the e2e stack sets this, to point at its fake Stripe. Unset = Stripe.
+	STRIPE_API_BASE: { schema: (input) => input ?? '' },
+	// Accounts that see Subscribe before PRO_ON_SALE (#681): a comma list of emails,
+	// or "@domain" entries. For trying test-mode billing on dev and e2e; unset
+	// everywhere else, so nobody can buy until plans.ts says Pro is on sale.
+	BILLING_PREVIEW_EMAILS: { schema: (input) => input ?? '' }
 });

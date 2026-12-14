@@ -170,13 +170,13 @@
 				<div class="lvl">
 					<div class="lvl-head">
 						<b>L{i + 1}</b>
-						<label
-							>After <input type="number" min="0" bind:value={s.after_minutes} class="min-input" /> min</label
-						>
+						<label>
+							After <input type="number" min="0" bind:value={s.after_minutes} class="min-input" /> min
+						</label>
 						{#if steps.length > 1}
-							<button type="button" class="btn btn-ghost lvl-remove" onclick={() => removeLevel(i)}
-								>Remove</button
-							>
+							<button type="button" class="btn btn-ghost lvl-remove" onclick={() => removeLevel(i)}>
+								Remove
+							</button>
 						{/if}
 					</div>
 					<div class="chans">
@@ -191,15 +191,15 @@
 								<span class="lbl">{c.label}</span>
 							</label>
 						{/each}
-						{#if channels.length === 0}<span class="mut" style="font-size:12.5px"
-								>No enabled channels — add one under Alerts first.</span
-							>{/if}
+						{#if channels.length === 0}<span class="mut" style="font-size:12.5px">
+								No enabled channels — add one under Alerts first.
+							</span>{/if}
 					</div>
 				</div>
 			{/each}
-			<button type="button" class="btn btn-ghost" onclick={addLevel} style="margin-top:8px"
-				>+ Add level</button
-			>
+			<button type="button" class="btn btn-ghost" onclick={addLevel} style="margin-top:8px">
+				+ Add level
+			</button>
 		</div>
 
 		{#if saveError}<div class="down-txt" style="font-size:12.5px">{saveError}</div>{/if}

@@ -5,6 +5,8 @@
 # Local secrets (Hetzner token etc.) — never commit
 .env
 deploy/.materialized/
+# The single-host install's generated secrets (deploy/selfhost.sh, #734).
+deploy/selfhost.env
 
 # A vitest/npx run from the repo root (rather than app/) creates one here.
 node_modules/

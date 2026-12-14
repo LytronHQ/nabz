@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { distinctCount, countBy, checksPerDay, getFleetOps } from './admin-usage';
+import { distinctCount, countBy, checksPerDay, getFleetOps, retention } from './admin-usage';
 
 describe('distinctCount', () => {
 	it('counts distinct non-empty values of a field', () => {
@@ -98,5 +98,12 @@ describe('getFleetOps health thresholds (#611)', () => {
 		const [zone, evaluator] = await getFleetOps(pbWith(rows), limits, now);
 		expect(zone.healthy).toBe(true);
 		expect(evaluator.healthy).toBe(false);
+	});
+});
+
+describe('retention (#731)', () => {
+	it('counts older accounts that still have an enabled monitor, once each', () => {
+		const monitors = [{ user: 'a' }, { user: 'a' }, { user: 'new' }];
+		expect(retention([{ id: 'a' }, { id: 'b' }], monitors)).toEqual({ kept: 1, of: 2 });
 	});
 });
