@@ -23,6 +23,8 @@ export interface Plan {
 	statusPages: number;
 	/** Free pages carry a "powered by nabz" footer, so each one also brings users. */
 	statusPageFooter: boolean;
+	/** Whether a status page can be given the account's own domain (#765). */
+	customDomain: boolean;
 	/** Price in US dollars, tax included (#682). 0 for Free. */
 	priceMonthlyUsd: number;
 	priceYearlyUsd: number;
@@ -43,6 +45,7 @@ export const PLANS: Record<PlanId, Plan> = {
 		channelTypes: ['email', 'push', 'webhook'],
 		statusPages: 1,
 		statusPageFooter: true,
+		customDomain: false,
 		priceMonthlyUsd: 0,
 		priceYearlyUsd: 0,
 		historyDays: 30
@@ -55,6 +58,7 @@ export const PLANS: Record<PlanId, Plan> = {
 		channelTypes: AlertChannelTypes,
 		statusPages: 10,
 		statusPageFooter: false,
+		customDomain: true,
 		// Owner's decision, 2026-11-03: $9 a month or $90 a year (two months free).
 		priceMonthlyUsd: 9,
 		priceYearlyUsd: 90,
@@ -75,6 +79,7 @@ export const SELF_HOSTED: Plan = {
 	channelTypes: AlertChannelTypes,
 	statusPages: Number.POSITIVE_INFINITY,
 	statusPageFooter: false,
+	customDomain: false,
 	priceMonthlyUsd: 0,
 	priceYearlyUsd: 0,
 	historyDays: Number.POSITIVE_INFINITY

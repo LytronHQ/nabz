@@ -2698,5 +2698,113 @@
       "CREATE UNIQUE INDEX `idx_billing_events_event` ON `billing_events` (`event_id`)",
       "CREATE INDEX `idx_billing_events_user` ON `billing_events` (`user_id`)"
     ]
+  },
+  {
+    "id": "customdomains01",
+    "name": "custom_domains",
+    "type": "base",
+    "system": false,
+    "listRule": "@request.auth.id = user.id || @request.auth.collectionName = \"service_accounts\"",
+    "viewRule": "@request.auth.id = user.id || @request.auth.collectionName = \"service_accounts\"",
+    "createRule": "@request.auth.collectionName = \"service_accounts\"",
+    "updateRule": "@request.auth.collectionName = \"service_accounts\"",
+    "deleteRule": "@request.auth.collectionName = \"service_accounts\"",
+    "fields": [
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": true,
+        "system": true,
+        "autogeneratePattern": "[a-z0-9]{15}",
+        "id": "text_cdid00001",
+        "max": 15,
+        "min": 15,
+        "name": "id",
+        "pattern": "^[a-z0-9]+$",
+        "primaryKey": true,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "cascadeDelete": true,
+        "collectionId": "_pb_users_auth_",
+        "id": "cd_user000001",
+        "maxSelect": 1,
+        "minSelect": 0,
+        "name": "user",
+        "type": "relation"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "cascadeDelete": true,
+        "collectionId": "statuspages0001",
+        "id": "cd_page000001",
+        "maxSelect": 1,
+        "minSelect": 0,
+        "name": "status_page",
+        "type": "relation"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": true,
+        "system": false,
+        "autogeneratePattern": "",
+        "id": "cd_host000001",
+        "max": 253,
+        "min": 0,
+        "name": "hostname",
+        "pattern": "",
+        "primaryKey": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "autogeneratePattern": "",
+        "id": "cd_cfid000001",
+        "max": 64,
+        "min": 0,
+        "name": "cf_id",
+        "pattern": "",
+        "primaryKey": false,
+        "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "id": "cd_created001",
+        "name": "created",
+        "onCreate": true,
+        "onUpdate": false,
+        "type": "autodate"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "id": "cd_updated001",
+        "name": "updated",
+        "onCreate": true,
+        "onUpdate": true,
+        "type": "autodate"
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX `idx_custom_domains_hostname` ON `custom_domains` (`hostname`) WHERE `cf_id` != ''",
+      "CREATE UNIQUE INDEX `idx_custom_domains_page` ON `custom_domains` (`status_page`)",
+      "CREATE INDEX `idx_custom_domains_user` ON `custom_domains` (`user`)"
+    ]
   }
 ]

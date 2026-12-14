@@ -32,6 +32,13 @@ export const variables = defineEnvVars({
 	STRIPE_WEBHOOK_SECRET: { schema: (input) => input ?? '' },
 	STRIPE_PRICE_ID_PRO_MONTHLY: { schema: (input) => input ?? '' },
 	STRIPE_PRICE_ID_PRO_YEARLY: { schema: (input) => input ?? '' },
+	// A customer's own domain for a status page (#765): a token with "SSL and
+	// Certificates: Edit" on the zone, and the zone's id. Unset = no such feature.
+	CF_SAAS_TOKEN: { schema: (input) => input ?? '' },
+	CF_SAAS_ZONE_ID: { schema: (input) => input ?? '' },
+	// Only the e2e stack sets these two, to point at its fake Cloudflare and DNS.
+	CF_API_BASE: { schema: (input) => input ?? '' },
+	DOH_URL: { schema: (input) => input ?? '' },
 	// Only the e2e stack sets this, to point at its fake Stripe. Unset = Stripe.
 	STRIPE_API_BASE: { schema: (input) => input ?? '' },
 	// Accounts that see Subscribe before PRO_ON_SALE (#681): a comma list of emails,

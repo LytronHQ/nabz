@@ -1,9 +1,10 @@
 # Setting up Stripe billing
 
 How to connect a Stripe account to nabz's billing (#681), from an empty account to a
-test-mode purchase. Written before the account existed (#680): every step below was
-checked against docs.stripe.com, but none has been clicked through yet. Steps whose
-exact Dashboard wording could not be confirmed say so.
+test-mode purchase. Written before the account existed (#680) from docs.stripe.com. The live account
+was then set up with the Stripe CLI and proven by a real purchase and refund
+(2026-12-14), so the Dashboard wording of the steps was not clicked through. Steps
+whose exact wording could not be confirmed say so.
 
 Billing uses **Stripe Managed Payments**: Stripe (as "Sold through Link") is the
 merchant of record, so it calculates, collects, files and remits sales tax, VAT and

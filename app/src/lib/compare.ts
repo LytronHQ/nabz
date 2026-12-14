@@ -54,7 +54,6 @@ export const COMPETITORS: Competitor[] = [
 		],
 		ahead: [
 			'Its Free plan has 50 monitors; nabz Free has 10.',
-			'Status pages on your own domain, from its Solo plan; nabz does not offer that yet.',
 			'Checks from more locations than nabz, which runs from two zones today.'
 		],
 		confirmation: {
@@ -119,7 +118,7 @@ export const COMPETITORS: Competitor[] = [
 		ahead: [
 			'WebSocket, Docker container and Steam game server monitors, which nabz does not have.',
 			'Far more notification services than nabz.',
-			'Status pages on your own domain; nabz does not offer that yet.',
+			'Status pages on your own domain when self-hosted; nabz offers that only on its hosted Pro plan.',
 			'Simpler to run: one container. nabz is several services and a database.'
 		]
 	}

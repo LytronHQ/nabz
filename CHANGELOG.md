@@ -2,6 +2,12 @@
 
 Notable changes to nabz. Newest first.
 
+## v0.16.0
+
+_2026-12-14_
+
+- **Your own domain for a status page** (Pro) — add a subdomain such as status.example.com on the page's edit screen, create the two DNS records it shows, and the certificate follows on its own.
+
 ## v0.15.0
 
 _2026-12-14_

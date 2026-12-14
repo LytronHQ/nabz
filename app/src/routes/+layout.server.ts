@@ -1,6 +1,7 @@
 import type { LayoutServerLoad } from './$types';
 import { ADMIN_EMAILS, WEB_ANALYTICS_TOKEN } from '$app/env/private';
 import { isAdminUser } from '#lib/server/admin.js';
+import { customDomainsEnabled } from '#lib/server/custom-domains.js';
 
 export const load: LayoutServerLoad = async ({ locals, url }) => {
 	// Read the path so SvelteKit reruns this on every navigation. Without a
@@ -15,6 +16,8 @@ export const load: LayoutServerLoad = async ({ locals, url }) => {
 		// regardless — this just decides whether to show the link.
 		isAdmin: isAdminUser(locals.user, ADMIN_EMAILS),
 		// Public by nature: it is written into the page it counts (#731).
-		analyticsToken: WEB_ANALYTICS_TOKEN
+		analyticsToken: WEB_ANALYTICS_TOKEN,
+		// The pricing table offers a custom domain only where one can be had (#765).
+		customDomains: customDomainsEnabled()
 	};
 };

@@ -2,6 +2,7 @@
 	// The plans side by side (#682), on /pricing and the landing page. Every number
 	// comes from plans.ts, so what is advertised is what is enforced.
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { PLANS, PRO_ON_SALE, formatHistory, formatInterval, listChannels } from '#lib/plans.js';
 	import { AlertChannelTypes } from '#lib/models/alert-channel.js';
 
@@ -45,6 +46,9 @@
 			<li>Checks every {formatInterval(pro.minIntervalSeconds)}</li>
 			<li>{channels(pro)}</li>
 			<li>{pages(pro)}</li>
+			{#if page.data?.customDomains && pro.customDomain}
+				<li>Your own domain for a status page</li>
+			{/if}
 			<li>{cap(formatHistory(pro.historyDays))} of uptime and incident history</li>
 		</ul>
 		{#if PRO_ON_SALE}

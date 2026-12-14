@@ -212,6 +212,11 @@ services:
       - STRIPE_PRICE_ID_PRO_MONTHLY=price_e2e_monthly
       - STRIPE_PRICE_ID_PRO_YEARLY=price_e2e_yearly
       - STRIPE_API_BASE=http://fixture:8080/stripe
+      # Custom status page domains (#765) against the fixture's fake Cloudflare.
+      - CF_SAAS_TOKEN=cf_e2e
+      - CF_SAAS_ZONE_ID=e2e-zone
+      - DOH_URL=http://fixture:8080/cloudflare/dns-query
+      - CF_API_BASE=http://fixture:8080/cloudflare/client/v4
       # Lets billing.spec.ts run the hourly plan lapse (/internal/plan-lapse) now.
       - HEALTH_DEBUG_TOKEN=e2e-health-token
     ports:
