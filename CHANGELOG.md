@@ -2,6 +2,12 @@
 
 Notable changes to nabz. Newest first.
 
+## v0.16.2
+
+_2026-12-14_
+
+- **Create page says why it is off** — with no monitors yet, the button now looks disabled, with a link to add one.
+
 ## v0.16.1
 
 _2026-12-14_

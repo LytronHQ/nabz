@@ -732,6 +732,14 @@
 		color: var(--ink);
 	}
 
+	/* A disabled button that looks enabled reads as a broken one: it takes the
+	   click and says nothing. */
+	.btn:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+		filter: none;
+	}
+
 	/* ---- cards ---- */
 	/* Soft neutral shadow is the primary separator (v4) — not a border. */
 	.card {

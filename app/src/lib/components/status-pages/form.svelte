@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	// The status page fields (#679), shared by the new and edit forms. Plain named
 	// inputs: both forms are SvelteKit form actions, so this posts as is.
 	interface Props {
@@ -73,7 +74,9 @@
 			Never its address or error details.
 		</p>
 		{#if monitors.length === 0}
-			<p class="spf-note">You have no monitors yet. Add one first.</p>
+			<p class="spf-note">
+				You have no monitors yet. <a href={resolve('/monitors/new')}>Add one first</a>.
+			</p>
 		{:else}
 			<div class="spf-grid">
 				{#each monitors as m (m.id)}
@@ -167,6 +170,10 @@
 		font-size: 12px;
 		color: var(--ink-3);
 		margin: 0 0 10px;
+	}
+	.spf-note a {
+		color: var(--accent);
+		text-decoration: underline;
 	}
 	.spf-grid {
 		display: grid;
