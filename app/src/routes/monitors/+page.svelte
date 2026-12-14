@@ -177,8 +177,10 @@
 				class:active={activeTags.includes(t)}
 				aria-pressed={activeTags.includes(t)}
 				title={activeTags.includes(t) ? `Remove #${t} from filter` : `Filter by #${t}`}
-				onclick={() => toggleTagInSearch(t)}>#{t}</button
+				onclick={() => toggleTagInSearch(t)}
 			>
+				#{t}
+			</button>
 		{/each}
 	</div>
 {/if}
@@ -205,8 +207,10 @@
 						search = '';
 						statusFilter = '';
 						reload(1);
-					}}>Clear filters</button
+					}}
 				>
+					Clear filters
+				</button>
 			{/snippet}
 		</EmptyState>
 	{:else}

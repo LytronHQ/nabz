@@ -50,6 +50,10 @@ if [ ! -f "$ENV_FILE" ]; then
 fi
 [ -n "${REGION_NAME:-}" ] && sed -i "s/^REGION_NAME=.*/REGION_NAME=${REGION_NAME}/" "$ENV_FILE"
 
+# The ops scripts are not in the repo (LytronHQ/ops, pinned by ops.lock). On a
+# fresh clone deploy/.ops/ was empty, so hardening was skipped with exit 0 (#734).
+bash "$APP_DIR/deploy/ops-fetch.sh"
+
 # One-time host hardening (ufw / auto-updates / fail2ban / key-only SSH).
 if [ ! -f /etc/monitors/.hardened ]; then
   bash "$APP_DIR/deploy/.ops/server.sh" harden && touch /etc/monitors/.hardened

@@ -1,0 +1,7 @@
+# False positives: made-up ...SECRETVALUE placeholders the test feeds the check (#681).
+deploy/billing_env_check_test.sh:stripe-access-token:17
+deploy/billing_env_check_test.sh:stripe-access-token:24
+deploy/billing_env_check_test.sh:stripe-access-token:30
+deploy/billing_env_check_test.sh:stripe-access-token:32
+deploy/billing_env_check_test.sh:stripe-access-token:33
+deploy/billing_env_check_test.sh:stripe-access-token:35

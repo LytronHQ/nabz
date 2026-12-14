@@ -18,9 +18,9 @@
 				required
 			/>
 		</div>
-		<button type="submit" class="btn btn-primary btn-block"
-			>Send me an email for password reset</button
-		>
+		<button type="submit" class="btn btn-primary btn-block">
+			Send me an email for password reset
+		</button>
 	</form>
 	<p class="auth-alt"><a href={resolve('signin')}>Back to sign in</a></p>
 </AuthCard>

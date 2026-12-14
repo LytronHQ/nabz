@@ -51,6 +51,14 @@ describe('resolvePlan', () => {
 		).toBe(PLANS.free);
 	});
 
+	it('past_due still counts as paid, whatever the period end (#681)', () => {
+		const longGone = new Date(NOW - 90 * 86_400_000).toISOString().replace('T', ' ');
+		expect(
+			resolvePlan({ plan: 'pro', status: 'past_due', current_period_end: longGone }, NEW_USER, NOW)
+		).toMatchObject({ plan: PLANS.pro, reason: 'subscription' });
+		expect(resolvePlan({ plan: 'pro', status: 'past_due' }, NEW_USER, NOW).plan).toBe(PLANS.pro);
+	});
+
 	it('a Pro row that is not active and has no period end is Free', () => {
 		expect(resolvePlan({ plan: 'pro', status: 'canceled' }, OLD_USER, NOW).plan).toBe(PLANS.free);
 	});

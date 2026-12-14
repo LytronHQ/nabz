@@ -35,8 +35,36 @@ jobs:
       - name: Build
         # build:cf, not build: it also runs scripts/wrap-worker.mjs, which adds the
         # Cron Trigger handler the liveness beat needs (#339).
+        #
+        # CLOUDFLARE_ENV picks the wrangler.toml environment, and since
+        # adapter-cloudflare 9 that happens HERE, at build time: the build writes
+        # a flattened config for that one environment and `wrangler deploy` is
+        # redirected to it, ignoring `--env`. A build without it deploys the
+        # production name, routes and vars, whatever the deploy step asks for.
+        env:
+          CLOUDFLARE_ENV: ${{ vars.WRANGLER_ENV }}
         run: npm run build:cf
         working-directory: app
+
+      - name: Check the built Worker
+        # Fails if the build is for another environment than this deploy, or the
+        # Worker lost its scheduled handler or the /ping fix (#339, #588).
+        env:
+          CLOUDFLARE_ENV: ${{ vars.WRANGLER_ENV }}
+        run: npm run check:worker
+        working-directory: app
+
+      - name: Billing is configured all or none
+        # Stripe billing (#681): none of the four is billing off, exactly as before;
+        # all four is on; some is a mistake that would leave billing silently off
+        # (or take payments the webhook cannot confirm), so it fails here, before
+        # the deploy. Prints names, never values.
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          STRIPE_PRICE_ID_PRO_MONTHLY: ${{ secrets.STRIPE_PRICE_ID_PRO_MONTHLY }}
+          STRIPE_PRICE_ID_PRO_YEARLY: ${{ secrets.STRIPE_PRICE_ID_PRO_YEARLY }}
+        run: bash deploy/billing-env-check.sh
 
       # CF_WORKERS_API_TOKEN is a Workers-scoped token ("Edit Cloudflare Workers"):
       # Workers Scripts and Workers Routes, which a custom-domain deploy needs.
@@ -48,14 +76,11 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_WORKERS_API_TOKEN || secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-          WRANGLER_ENV: ${{ vars.WRANGLER_ENV }}
-        run: |
-          set -euo pipefail
-          if [ -n "${WRANGLER_ENV:-}" ]; then
-            npx --yes wrangler deploy --env "$WRANGLER_ENV"
-          else
-            npx --yes wrangler deploy
-          fi
+        # No --env: the build above already chose the environment, and wrangler
+        # deploys the redirected config it wrote (.wrangler/deploy/config.json),
+        # ignoring --env. The check step proved it is the right one. `wrangler
+        # secret bulk` below does read wrangler.toml, so it keeps --env.
+        run: npx --yes wrangler deploy
 
       - name: Push secrets
         working-directory: app
@@ -73,6 +98,14 @@ jobs:
           # Minted by bootstrap-vapid (#602). Optional: empty, the channel form
           # says push is not set up rather than failing.
           VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          # Stripe billing (#681). Optional, all or none (checked above): empty,
+          # billing is off and /api/health says "billing":"off".
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          STRIPE_PRICE_ID_PRO_MONTHLY: ${{ secrets.STRIPE_PRICE_ID_PRO_MONTHLY }}
+          STRIPE_PRICE_ID_PRO_YEARLY: ${{ secrets.STRIPE_PRICE_ID_PRO_YEARLY }}
+          # Accounts that see Subscribe before PRO_ON_SALE (addresses or @domains).
+          BILLING_PREVIEW_EMAILS: ${{ vars.BILLING_PREVIEW_EMAILS }}
         run: |
           set -euo pipefail
           for req in CF_ACCESS_CLIENT_ID CF_ACCESS_CLIENT_SECRET WEB_PB_PASSWORD; do
@@ -85,10 +118,16 @@ jobs:
             --arg p "$WEB_PB_PASSWORD" --arg h "$HEALTH_DEBUG_TOKEN" \
             --arg a "$ADMIN_EMAILS" --arg ci "$CF_ACCESS_CLIENT_ID" --arg cs "$CF_ACCESS_CLIENT_SECRET" \
             --arg vp "$VAPID_PUBLIC_KEY" \
+            --arg sk "$STRIPE_SECRET_KEY" --arg sw "$STRIPE_WEBHOOK_SECRET" \
+            --arg spm "$STRIPE_PRICE_ID_PRO_MONTHLY" --arg spy "$STRIPE_PRICE_ID_PRO_YEARLY" \
+            --arg bp "$BILLING_PREVIEW_EMAILS" \
             '{PKCE_FLOW_ENCRYPTION_KEY:$pkce, WEB_PB_USERNAME:$u, WEB_PB_PASSWORD:$p,
               HEALTH_DEBUG_TOKEN:$h, ADMIN_EMAILS:$a,
               CF_ACCESS_CLIENT_ID:$ci, CF_ACCESS_CLIENT_SECRET:$cs,
-              VAPID_PUBLIC_KEY:$vp}' \
+              VAPID_PUBLIC_KEY:$vp,
+              STRIPE_SECRET_KEY:$sk, STRIPE_WEBHOOK_SECRET:$sw,
+              STRIPE_PRICE_ID_PRO_MONTHLY:$spm, STRIPE_PRICE_ID_PRO_YEARLY:$spy,
+              BILLING_PREVIEW_EMAILS:$bp}' \
             | if [ -n "${WRANGLER_ENV:-}" ]; then npx --yes wrangler secret bulk --env "$WRANGLER_ENV"; else npx --yes wrangler secret bulk; fi
 
       - name: Access must be in the path

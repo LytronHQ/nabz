@@ -33,11 +33,11 @@
 <div class="card">
 	<div class="card__h">
 		<h3>Your pages</h3>
-		<span class="hint"
-			>{data.limited
+		<span class="hint">
+			{data.limited
 				? `${data.pages.length} of ${data.limit} on ${data.planName}`
-				: `${data.pages.length}`}</span
-		>
+				: `${data.pages.length}`}
+		</span>
 	</div>
 	{#if data.pages.length === 0}
 		<p class="spm-empty">No status pages yet.</p>
@@ -51,8 +51,10 @@
 							class="spm-url"
 							href={resolve('/s/[slug]', { slug: p.slug })}
 							target="_blank"
-							rel="noopener">{page.url.origin}/s/{p.slug}</a
+							rel="noopener"
 						>
+							{page.url.origin}/s/{p.slug}
+						</a>
 					</div>
 					<span class="spm-count">{p.count} {p.count === 1 ? 'monitor' : 'monitors'}</span>
 					<a class="btn btn-ghost" href={resolve('/status-pages/[id]', { id: p.id })}>Edit</a>
@@ -77,8 +79,10 @@
 					<button
 						type="submit"
 						class="btn btn-primary spm-submit"
-						disabled={data.monitors.length === 0}>Create page</button
+						disabled={data.monitors.length === 0}
 					>
+						Create page
+					</button>
 				</form>
 			{/key}
 		{/if}

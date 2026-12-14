@@ -72,4 +72,4 @@ that notices the zone died.
 ## Deliberately deferred
 
 Third zone (architecture allows it; buy it when there's a need), per-user
-scheduling fairness, and a teams/org model (see `teams-readiness.md`).
+scheduling fairness, and a teams/org model.

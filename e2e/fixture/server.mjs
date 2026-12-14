@@ -31,10 +31,12 @@
 //   POST /oauth/github/token     -> exchanges that code for a token
 //   GET  /oauth/github/user      -> the identity behind the token (GitHub's /user shape)
 //   GET  /oauth/avatar.png       -> a 1x1 PNG, the identity's avatar
+//   *    /stripe/...             -> a fake Stripe (#681), see stripe.mjs
 //   *    (anything else)         -> 404
 
 import http from 'node:http';
 import net from 'node:net';
+import { handleStripe } from './stripe.mjs';
 
 const PORT = Number(process.env.PORT || 8080);
 const TCP_PORT = Number(process.env.TCP_PORT ?? 9090);
@@ -75,6 +77,7 @@ async function handle(req, res, url) {
 	const p = url.pathname;
 
 	if (p === '/') return send(res, 200, 'fixture: ok');
+	if (p.startsWith('/stripe/')) return handleStripe(req, res, url);
 	if (p === '/health') return send(res, 200, 'ok');
 
 	// Webhook receiver — a test-owned endpoint that records the last payload posted

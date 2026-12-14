@@ -225,9 +225,9 @@
 			/>
 			{#if errors.target}<span class="field-err">{errors.target}</span>{/if}
 			{#if data.type === 'ping'}
-				<span class="block mt-1 text-xs form-hint"
-					>TCP reachability — connects on :443 by default, or specify <code>host:port</code>.</span
-				>
+				<span class="block mt-1 text-xs form-hint">
+					TCP reachability — connects on :443 by default, or specify <code>host:port</code>.
+				</span>
 			{/if}
 		</label>
 	{/if}
@@ -241,14 +241,16 @@
 				stroke="currentColor"
 				stroke-width="2.2"
 				stroke-linecap="round"
-				stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg
+				stroke-linejoin="round"
 			>
+				<path d="M9 18l6-6-6-6" />
+			</svg>
 			Advanced options
-			<span class="adv-hint"
-				>slow-response alert{#if data.type === 'website' || data.type === ''}
+			<span class="adv-hint">
+				slow-response alert{#if data.type === 'website' || data.type === ''}
 					· body check · method · headers{/if}{#if data.type === 'dns'}
-					· record type · expected value · resolver{/if}</span
-			>
+					· record type · expected value · resolver{/if}
+			</span>
 		</summary>
 		<div class="grid grid-cols-12 gap-4 adv-body">
 			<label class="col-span-12 sm:col-span-6 block relative">
@@ -263,8 +265,9 @@
 				<p class="mt-1 text-xs form-hint">
 					Alert when p95 response time exceeds this, separate from up/down (flap-damped).
 				</p>
-				{#if errors.latencyThresholdMs}<span class="field-err">{errors.latencyThresholdMs}</span
-					>{/if}
+				{#if errors.latencyThresholdMs}<span class="field-err">
+						{errors.latencyThresholdMs}
+					</span>{/if}
 			</label>
 
 			{#if data.type === 'website' || data.type === ''}
@@ -377,8 +380,10 @@
 				stroke="currentColor"
 				stroke-width="2.2"
 				stroke-linecap="round"
-				stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg
+				stroke-linejoin="round"
 			>
+				<path d="M9 18l6-6-6-6" />
+			</svg>
 			Maintenance windows
 			<span class="adv-hint">suppress alerts during planned work</span>
 		</summary>
@@ -398,9 +403,9 @@
 						value={isoToLocalInput(w.end)}
 						oninput={(e) => setWindow(i, 'end', e.currentTarget.value)}
 					/>
-					<button type="button" class="mw-remove" title="Remove" onclick={() => removeWindow(i)}
-						>✕</button
-					>
+					<button type="button" class="mw-remove" title="Remove" onclick={() => removeWindow(i)}>
+						✕
+					</button>
 				</div>
 			{/each}
 			<button type="button" class="mw-add" onclick={addWindow}>+ Add window</button>
@@ -426,13 +431,14 @@
 								checked={(data.zones ?? []).includes(z.zone)}
 								onchange={(e) => toggleZone(z.zone, e.currentTarget.checked)}
 							/>
-							<span title={z.label && z.label !== z.zone ? z.zone : undefined}
-								>{z.label || z.zone}</span
-							>
+							<span title={z.label && z.label !== z.zone ? z.zone : undefined}>
+								{z.label || z.zone}
+							</span>
 						</label>
 						{#if z.stale}
-							<span class="zone-warn" title="No recent heartbeat from this zone">not reporting</span
-							>
+							<span class="zone-warn" title="No recent heartbeat from this zone">
+								not reporting
+							</span>
 						{/if}
 					</span>
 				{/each}

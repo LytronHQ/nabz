@@ -43,6 +43,10 @@ if [ ! -f "$ENV_FILE" ]; then
   exit 1
 fi
 
+# The ops scripts are not in the repo (LytronHQ/ops, pinned by ops.lock). On a
+# fresh clone deploy/.ops/ was empty, so hardening was skipped with exit 0 (#734).
+bash "$APP_DIR/deploy/ops-fetch.sh"
+
 if [ ! -f /etc/monitors/.hardened ]; then
   bash "$APP_DIR/deploy/.ops/server.sh" harden && touch /etc/monitors/.hardened
 fi

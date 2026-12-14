@@ -41,8 +41,10 @@
 						stroke="currentColor"
 						stroke-width="2.2"
 						stroke-linecap="round"
-						stroke-linejoin="round"><path d="M15 18l-6-6 6-6" /></svg
+						stroke-linejoin="round"
 					>
+						<path d="M15 18l-6-6 6-6" />
+					</svg>
 				</button>
 				{#each data.pages as item, i (i)}
 					{#if item === '…'}
@@ -66,8 +68,10 @@
 						stroke="currentColor"
 						stroke-width="2.2"
 						stroke-linecap="round"
-						stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg
+						stroke-linejoin="round"
 					>
+						<path d="M9 18l6-6-6-6" />
+					</svg>
 				</button>
 			</div>
 		{/if}

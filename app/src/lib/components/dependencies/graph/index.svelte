@@ -382,9 +382,9 @@
 				{statusLabel(hoveredMon.status)}
 				{#if hoveredDependents > 0}<span class="psep">·</span> {hoveredDependents} downstream{/if}
 			</div>
-			<a class="popup-link" href={resolve('/monitors/[id]', { id: hoveredMon.id })}
-				>View details →</a
-			>
+			<a class="popup-link" href={resolve('/monitors/[id]', { id: hoveredMon.id })}>
+				View details →
+			</a>
 		</div>
 	{/if}
 </div>

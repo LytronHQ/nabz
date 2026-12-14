@@ -85,6 +85,12 @@ func main() {
 	} else {
 		log.Printf("Web liveness beat off: WEB_URL or HEALTH_DEBUG_TOKEN is unset")
 	}
+	// Slows monitors once a lapsed paid plan's grace is over (#681). Off where the
+	// beat is off; a self-hosted web answers it without doing anything.
+	if lapser := newPlanLapser(webBeatConfig()); lapser != nil {
+		log.Printf("Plan lapse enabled (every %s)", planLapseInterval)
+		go lapser.run(context.Background(), planLapseInterval)
+	}
 
 	// Test alerts run beside the evaluation pass, not inside it (#670).
 	go runTestAlerts(context.Background(), pbClient, alertCfg, testAlertInterval)

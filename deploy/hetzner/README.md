@@ -92,7 +92,7 @@ if it dies, every worker stops probing at once. Public IPs give each node its ow
 independent path out, which for a monitoring product is the safer failure mode,
 and it is cheaper than a gateway at roughly €0.50/mo per address.
 
-Nothing is exposed by having one. [`server.sh harden`](../server.sh) runs `ufw` with SSH
+Nothing is exposed by having one. `server.sh harden` runs `ufw` with SSH
 as the only inbound port, key-only, plus `fail2ban` and unattended-upgrades;
 PocketBase is reached through the Cloudflare Tunnel, which is an outbound
 connection. A public IP is a way *out*, not a way in.
@@ -134,7 +134,7 @@ when no outbound rule is set.
 opened in the console is closed again) and deletes any other firewall under the
 prefix. Two firewalls on one server **union** their rules, so a stale one widens
 the surface rather than being ignored. This is on-host `ufw` (via
-[`server.sh harden`](../server.sh)) *plus* a cloud firewall, not instead of it.
+`server.sh harden`) *plus* a cloud firewall, not instead of it.
 
 ## The PocketBase data volume
 
@@ -159,7 +159,7 @@ later is a live operation, which is the point of using one.
    to the boot disk.
 2. `deploy-nodes` (or `./deploy/remote-deploy.sh <env>`) — installs Docker, ships the code, and brings
    each role up. Hardening (ufw, unattended-upgrades, fail2ban, key-only SSH)
-   runs on-host via [`server.sh harden`](../server.sh) as part of that deploy, so it
+   runs on-host via `server.sh harden` as part of that deploy, so it
    is **not** duplicated here.
 
 > Defence in depth: on-host `ufw` (via `server.sh harden`) **and** the Hetzner Cloud

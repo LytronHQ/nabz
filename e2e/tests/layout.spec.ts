@@ -13,6 +13,7 @@ const PAGES = [
 	'/tools/website',
 	'/compare/uptimerobot',
 	'/compare/better-stack',
+	'/compare/uptime-kuma',
 	'/terms',
 	'/privacy',
 	'/refunds',

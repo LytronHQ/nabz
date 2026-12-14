@@ -66,15 +66,17 @@
 
 <div class="try">
 	<a class="brand" href={resolve('/')} aria-label="nabz home">
-		<span class="mark"
-			><svg
+		<span class="mark">
+			<svg
 				viewBox="0 0 24 24"
 				fill="none"
 				stroke="#fff"
 				stroke-width="2.4"
 				stroke-linecap="round"
-				stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7H21"></path></svg
+				stroke-linejoin="round"
 			>
+				<path d="M3 12h4l2.5-7 5 14 2.5-7H21"></path>
+			</svg>
 		</span>
 		<b>nabz</b>
 	</a>
@@ -109,9 +111,9 @@
 			<div class="mon-head">
 				<div class="mon-id">
 					<span class="mon-target">{monitor.target}</span>
-					<span class="mon-meta"
-						>Checked from the free region · every {Math.round(monitor.interval / 60)} min</span
-					>
+					<span class="mon-meta">
+						Checked from the free region · every {Math.round(monitor.interval / 60)} min
+					</span>
 				</div>
 				<Pill
 					{tone}

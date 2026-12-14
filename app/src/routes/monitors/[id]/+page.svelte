@@ -379,8 +379,10 @@
 				type="button"
 				class="detail-tag"
 				onclick={() => goToTag(t)}
-				title="Filter monitors by {t}">#{t}</button
+				title="Filter monitors by {t}"
 			>
+				#{t}
+			</button>
 		{/each}
 	</div>
 {/if}
@@ -400,9 +402,9 @@
 		<div class="label">Check-in URL</div>
 		<div class="hb-row">
 			<code class="hb-url">{checkinUrl}</code>
-			<button type="button" class="btn btn-ghost" onclick={copyCheckin}
-				>{copied ? 'Copied' : 'Copy'}</button
-			>
+			<button type="button" class="btn btn-ghost" onclick={copyCheckin}>
+				{copied ? 'Copied' : 'Copy'}
+			</button>
 		</div>
 		<p class="mut" style="font-size:12px;margin-top:6px">
 			Have your job request this each run — e.g. <code>curl -fsS {checkinUrl}</code>. No check-in
@@ -494,23 +496,31 @@
 				<button
 					class:on={range === 'hour'}
 					aria-pressed={range === 'hour'}
-					onclick={() => (range = 'hour')}>Hour</button
+					onclick={() => (range = 'hour')}
 				>
+					Hour
+				</button>
 				<button
 					class:on={range === 'day'}
 					aria-pressed={range === 'day'}
-					onclick={() => (range = 'day')}>Day</button
+					onclick={() => (range = 'day')}
 				>
+					Day
+				</button>
 				<button
 					class:on={range === 'week'}
 					aria-pressed={range === 'week'}
-					onclick={() => (range = 'week')}>Week</button
+					onclick={() => (range = 'week')}
 				>
+					Week
+				</button>
 				<button
 					class:on={range === 'month'}
 					aria-pressed={range === 'month'}
-					onclick={() => (range = 'month')}>Month</button
+					onclick={() => (range = 'month')}
 				>
+					Month
+				</button>
 			</div>
 		</div>
 
@@ -536,9 +546,9 @@
 				     zone can vote with a check older than this page's window. -->
 				<div class="card zc" class:silent={!z.voting}>
 					<div class="top">
-						<b title={zoneName(z.zone, zoneLabels) !== z.zone ? z.zone : undefined}
-							>{zoneName(z.zone, zoneLabels)}</b
-						>
+						<b title={zoneName(z.zone, zoneLabels) !== z.zone ? z.zone : undefined}>
+							{zoneName(z.zone, zoneLabels)}
+						</b>
 						{#if z.voting && z.check}
 							<StatusBadge status={checkState(z.check)} />
 						{:else}
@@ -597,18 +607,18 @@
 				{/each}
 				{#if customStat}
 					<tr class="custom-row">
-						<td
-							><b>Custom</b>
-							<span class="mut" style="font-size:12px">{fromDate} → {toDate}</span></td
-						>
+						<td>
+							<b>Custom</b>
+							<span class="mut" style="font-size:12px">{fromDate} → {toDate}</span>
+						</td>
 						<td class="r val">{fmtPct(customStat.availability)}</td>
-						<td class="r val"
-							>{customStat.downtimeMs ? formatDurationMs(customStat.downtimeMs) : '—'}</td
-						>
+						<td class="r val">
+							{customStat.downtimeMs ? formatDurationMs(customStat.downtimeMs) : '—'}
+						</td>
 						<td class="r val">{customStat.incidents}</td>
-						<td class="r val"
-							>{customStat.longestMs ? formatDurationMs(customStat.longestMs) : '—'}</td
-						>
+						<td class="r val">
+							{customStat.longestMs ? formatDurationMs(customStat.longestMs) : '—'}
+						</td>
 						<td class="r val">{customStat.avgMs ? formatDurationMs(customStat.avgMs) : '—'}</td>
 					</tr>
 				{/if}
@@ -616,14 +626,14 @@
 		</table>
 	</div>
 	<div class="calc">
-		<label
-			>From <input
+		<label>
+			From <input
 				type="date"
 				bind:value={fromDate}
 				min={data.history.start ?? undefined}
 				max={toDate}
-			/></label
-		>
+			/>
+		</label>
 		<label>To <input type="date" bind:value={toDate} /></label>
 		<button type="button" class="btn btn-ghost" onclick={calcCustom} disabled={calcLoading}>
 			{calcLoading ? 'Calculating…' : 'Calculate'}
@@ -663,19 +673,22 @@
 							<span
 								class="zone-tag"
 								title={zoneName(c.zone, zoneLabels) !== c.zone ? c.zone : undefined}
-								>{zoneName(c.zone, zoneLabels)}</span
 							>
+								{zoneName(c.zone, zoneLabels)}
+							</span>
 						</td>
 						<!-- A row is a past result, so its dot stays still: only a current
 						     status beats (#562). -->
 						<td><StatusBadge status={checkState(c)} live={false} /></td>
-						<td class="r val"
-							>{c.status_code || '—'}{#if c.redirect_count}<span
+						<td class="r val">
+							{c.status_code || '—'}{#if c.redirect_count}<span
 									class="redir"
 									title="Followed {c.redirect_count} redirect{c.redirect_count === 1
 										? ''
-										: 's'} → {c.final_url}">↪{c.redirect_count}</span
+										: 's'} → {c.final_url}"
 								>
+									↪{c.redirect_count}
+								</span>
 							{/if}
 						</td>
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { updated } from '$app/state';
 
-	// SvelteKit polls for a new build (svelte.config.js `version.pollInterval`).
+	// SvelteKit polls for a new build (vite.config.ts `version.pollInterval`).
 	// An installed copy has no address bar or reload button, so it has to offer
 	// the reload itself; otherwise it runs the old build until closed (#493).
 	let dismissed = $state(false);
@@ -17,8 +17,10 @@
 			type="button"
 			class="update-dismiss"
 			aria-label="Dismiss"
-			onclick={() => (dismissed = true)}>×</button
+			onclick={() => (dismissed = true)}
 		>
+			×
+		</button>
 	</div>
 {/if}
 

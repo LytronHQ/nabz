@@ -89,8 +89,10 @@ export const SELF_HOSTED: Plan = {
 export const PRO_FOR_ACCOUNTS_CREATED_BEFORE = '2026-11-03T14:00:00Z';
 
 /**
- * Whether Pro can be bought yet. False until billing (#681) is live: the pricing
- * page then says so rather than offering a button that leads nowhere.
+ * Whether Pro can be bought yet. False until billing (#681) is live in production
+ * and its test-mode audit passed (docs/stripe-setup.md): the pricing page then
+ * says so rather than offering a button that leads nowhere, and /account offers
+ * Subscribe only to BILLING_PREVIEW_EMAILS. Turning it on is a release.
  */
 export const PRO_ON_SALE = false;
 
@@ -107,7 +109,7 @@ export interface SubscriptionLike {
 export type PlanReason = 'subscription' | 'launch' | 'default' | 'self-hosted';
 
 /** PocketBase writes dates as "2026-11-03 07:50:00.000Z"; Date wants the T. */
-function parseTime(v: string | null | undefined): number | null {
+export function parseTime(v: string | null | undefined): number | null {
 	if (!v) return null;
 	const t = Date.parse(v.replace(' ', 'T'));
 	return Number.isNaN(t) ? null : t;
@@ -125,7 +127,11 @@ export function resolvePlan(
 ): { plan: Plan; reason: PlanReason } {
 	if (subscription) {
 		if (subscription.plan === 'pro') {
-			if (subscription.status === 'active') return { plan: PLANS.pro, reason: 'subscription' };
+			// past_due still counts as paid (#681): Stripe is retrying the card, and an
+			// expired card is no reason to slow someone's monitors while it does.
+			if (subscription.status === 'active' || subscription.status === 'past_due') {
+				return { plan: PLANS.pro, reason: 'subscription' };
+			}
 			const end = parseTime(subscription.current_period_end);
 			if (end !== null && now < end + GRACE_DAYS * 86_400_000) {
 				return { plan: PLANS.pro, reason: 'subscription' };
@@ -191,7 +197,7 @@ export function channelTypeAllowed(plan: Plan, type: string, previousType?: stri
 
 // Refusals are written for a person: what the plan allows, and that what they
 // already have keeps working. No "upgrade" link yet: Pro is not on sale until
-// billing ships (#681).
+// PRO_ON_SALE (#681).
 
 export function monitorLimitMessage(plan: Plan): string {
 	return (

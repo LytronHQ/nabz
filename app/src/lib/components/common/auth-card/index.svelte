@@ -21,8 +21,10 @@
 					stroke="#fff"
 					stroke-width="2.4"
 					stroke-linecap="round"
-					stroke-linejoin="round"><path d="M3 12h4l2.5-7 5 14 2.5-7H21" /></svg
+					stroke-linejoin="round"
 				>
+					<path d="M3 12h4l2.5-7 5 14 2.5-7H21" />
+				</svg>
 			</span>
 			<b style="font-size:14.5px">nabz</b>
 		</div>

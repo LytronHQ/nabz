@@ -130,8 +130,9 @@
 							<span class="dot" style="background:{statusColor(e.to)}"></span>
 							{nameOf(e.to)}
 						</span>
-						<button class="rm" title="Remove dependency" onclick={() => remove(e.id)}>Remove</button
-						>
+						<button class="rm" title="Remove dependency" onclick={() => remove(e.id)}>
+							Remove
+						</button>
 					</li>
 				{/each}
 			</ul>

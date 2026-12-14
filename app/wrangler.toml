@@ -1,16 +1,23 @@
 # Cloudflare Workers config for the nabz web app (SvelteKit via
-# @sveltejs/adapter-cloudflare). The build (`ADAPTER=cloudflare npm run build`)
-# writes the Worker to `main` and the static assets to `assets.directory`, both
-# under .svelte-kit/cloudflare. Deploy with `wrangler deploy` from app/.
+# @sveltejs/adapter-cloudflare). `npm run build:cf` writes the Worker to
+# .svelte-kit/cloudflare/worker/ and the static assets to
+# .svelte-kit/cloudflare/client/, plus a flattened config for ONE environment
+# (worker/wrangler.json) that `wrangler deploy` from app/ is redirected to via
+# .wrangler/deploy/config.json.
+#
+# No `main`: adapter-cloudflare 9 sets the entry itself and refuses a `main` that
+# points into its output. The cron wrapper for the liveness beat (#339) and the
+# /ping fix (#588) are added after the build by scripts/wrap-worker.mjs.
+#
+# The environment is chosen at BUILD time with CLOUDFLARE_ENV (e.g.
+# `CLOUDFLARE_ENV=staging npm run build:cf`). `wrangler deploy --env` is ignored
+# for the redirected config, so `--env staging` on a production build deploys
+# production. deploy-web sets it from WRANGLER_ENV; `npm run check:worker`
+# refuses a mismatched build.
 #
 # Runtime config: non-secret env goes in [vars]; secrets are set out-of-band with
 # `wrangler secret put` — see deploy/cloudflare/secrets.sh. Do NOT commit secrets.
 name = "nabz"
-# adapter-cloudflare WRITES the worker to whatever `main` says, so this cannot
-# point at a hand-written wrapper — the build would overwrite it. The cron wrapper
-# for the liveness beat (#339) is added afterwards by scripts/wrap-worker.mjs,
-# which renames this file and writes a new one in its place.
-main = ".svelte-kit/cloudflare/_worker.js"
 compatibility_date = "2026-08-01"
 
 # nodejs_compat: the app pulls in Node-oriented libraries (pocketbase, crypto-js,
@@ -35,9 +42,11 @@ routes = [
 ]
 
 # Static assets (client build + prerendered pages), served before the Worker.
+# The built config sets this itself; it names client/ here too so a deploy that
+# bypasses the redirect could never publish worker/, the server bundle.
 [assets]
 binding = "ASSETS"
-directory = ".svelte-kit/cloudflare"
+directory = ".svelte-kit/cloudflare/client"
 
 # Non-secret runtime env. Secrets are pushed by the deploy-web workflow, never here.
 [vars]
@@ -49,11 +58,13 @@ WEB_PB_COLLECTION = "service_accounts"
 HEALTH_STALE_SECONDS = "90"
 
 
+
 # --- staging (#343) -----------------------------------------------------------
 # A pre-prod fleet for a last eyeball check in a real cloud before releasing.
 # Its own Worker, own hostnames, own PocketBase — nothing is shared with
-# production. Deployed with `wrangler deploy --env staging`; the deploy-web
-# workflow passes that when the environment sets WRANGLER_ENV=staging.
+# production. Built with `CLOUDFLARE_ENV=staging npm run build:cf`, then a plain
+# `wrangler deploy`; the deploy-web workflow does that when the environment sets
+# WRANGLER_ENV=staging.
 [env.staging]
 name = "nabz-staging"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
@@ -74,7 +85,7 @@ workers_dev = true
 
 [env.staging.assets]
 binding = "ASSETS"
-directory = ".svelte-kit/cloudflare"
+directory = ".svelte-kit/cloudflare/client"
 
 [env.staging.vars]
 PB_URL = "https://pb-staging.nabz.sh"

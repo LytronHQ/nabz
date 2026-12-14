@@ -74,8 +74,10 @@
 				<button
 					class:on={selected === r.key}
 					aria-pressed={selected === r.key}
-					onclick={() => (selected = r.key)}>{r.label}</button
+					onclick={() => (selected = r.key)}
 				>
+					{r.label}
+				</button>
 			{/each}
 		</div>
 	</div>

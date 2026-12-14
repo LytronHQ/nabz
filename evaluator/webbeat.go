@@ -31,7 +31,12 @@ const webBeatTimeout = 15 * time.Second
 // path that fails both reads as broken.
 //
 // A nil *webBeater is the disabled state (no WEB_URL or no HEALTH_DEBUG_TOKEN).
+//
+// The same poster also drives /internal/plan-lapse (#681), for the same reason:
+// a deadline the terms promise (monitors slow 14 days after a paid plan ends)
+// must not hang on the Cron Trigger.
 type webBeater struct {
+	name   string
 	url    string
 	token  string
 	origin string
@@ -39,12 +44,29 @@ type webBeater struct {
 }
 
 func newWebBeater(webURL, token string) *webBeater {
+	return newWebPoster(webURL, token, "/internal/liveness", "Web liveness beat")
+}
+
+// planLapseInterval is how often the evaluator asks the web to apply lapsed
+// plans. The grace is counted in days, so an hour late is nothing, and the call
+// is idempotent, so a missed or doubled one changes nothing.
+const planLapseInterval = time.Hour
+
+// newPlanLapser POSTs the web's /internal/plan-lapse, which slows the monitors of
+// accounts whose paid plan ended more than the grace ago. The rules and numbers
+// stay in the web's plans.ts; this is only the clock.
+func newPlanLapser(webURL, token string) *webBeater {
+	return newWebPoster(webURL, token, "/internal/plan-lapse", "Plan lapse")
+}
+
+func newWebPoster(webURL, token, path, name string) *webBeater {
 	webURL = strings.TrimRight(webURL, "/")
 	if webURL == "" || token == "" {
 		return nil
 	}
 	return &webBeater{
-		url:    webURL + "/internal/liveness",
+		name:   name,
+		url:    webURL + path,
 		token:  token,
 		origin: webURL,
 		client: &http.Client{Timeout: webBeatTimeout},
@@ -87,9 +109,9 @@ func (b *webBeater) run(ctx context.Context, every time.Duration) {
 		cancel()
 		switch {
 		case err != nil && !failing:
-			log.Printf("Web liveness beat: failed: %s", err)
+			log.Printf("%s: failed: %s", b.name, err)
 		case err == nil && failing:
-			log.Printf("Web liveness beat: recovered")
+			log.Printf("%s: recovered", b.name)
 		}
 		failing = err != nil
 		select {

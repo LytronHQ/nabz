@@ -26,8 +26,8 @@ describe('comparison data', () => {
 		expect(COMPETITORS.length).toBeGreaterThan(0);
 		expect(CHECKED_ON).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 		for (const c of COMPETITORS) {
-			expect(c.pricingUrl).toMatch(/^https:\/\//);
-			expect(c.confirmation.url).toMatch(/^https:\/\//);
+			expect(c.source.url).toMatch(/^https:\/\//);
+			if (c.confirmation) expect(c.confirmation.url).toMatch(/^https:\/\//);
 			expect(c.plans.length).toBeGreaterThan(0);
 			expect(c.ahead.length).toBeGreaterThan(0);
 		}
@@ -35,6 +35,13 @@ describe('comparison data', () => {
 });
 
 describe('the compare page', () => {
+	it('has an Uptime Kuma page that does not sell open source against an open tool (#732)', () => {
+		const competitor = COMPETITORS.find((c) => c.slug === 'uptime-kuma')!;
+		const { container } = render(Page, { props: { data: { competitor } } as never });
+		expect(flat(container)).toContain('both open source');
+		expect(flat(container)).not.toContain('The code is open source');
+	});
+
 	for (const c of COMPETITORS) {
 		it(`nabz vs ${c.name} quotes plans.ts and its sources`, () => {
 			const { container } = render(Page, { props: { data: { competitor: c } } as never });
@@ -44,10 +51,11 @@ describe('the compare page', () => {
 			expect(text).toContain(`${usd(PLANS.pro.priceMonthlyUsd)} a month`);
 			expect(text).toContain(`Where ${c.name} is ahead`);
 			for (const a of c.ahead) expect(text).toContain(a);
-			expect(text).toContain(c.confirmation.text);
+			if (c.confirmation) expect(text).toContain(c.confirmation.text);
+			else expect(text).not.toContain('What both do');
 			const links = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'));
-			expect(links).toContain(c.pricingUrl);
-			expect(links).toContain(c.confirmation.url);
+			expect(links).toContain(c.source.url);
+			if (c.confirmation) expect(links).toContain(c.confirmation.url);
 			// Never claim consensus as nabz-only.
 			expect(text).not.toMatch(/only nabz|unlike [A-Z]|no other/i);
 		});

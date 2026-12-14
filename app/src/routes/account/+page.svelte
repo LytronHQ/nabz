@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { Meta, PageHeader, Pill, ProviderMark } from '#lib/components/common/index.js';
 	import { providerLabel } from '#lib/utils/oauth-providers.js';
-	import { formatHistory, formatInterval, listChannels } from '#lib/plans.js';
+	import { PLANS, formatHistory, formatInterval, listChannels } from '#lib/plans.js';
 	import type { ActionData, PageData } from './$types';
 
 	interface Props {
@@ -59,6 +59,49 @@
 		if (plan.allChannels) return 'Every channel';
 		const text = listChannels(plan.channelTypes);
 		return text.charAt(0).toUpperCase() + text.slice(1);
+	});
+
+	// Billing (#681). Null unless this deployment has Stripe and the account may
+	// subscribe or has paid before, so the card is unchanged everywhere else.
+	let billing = $derived(data.billing);
+	const day = (iso: string | null) =>
+		iso
+			? new Date(iso).toLocaleDateString(undefined, {
+					year: 'numeric',
+					month: 'short',
+					day: 'numeric'
+				})
+			: '';
+	const money = (cents: number, currency: string) =>
+		new Intl.NumberFormat(undefined, {
+			style: 'currency',
+			currency: currency.toUpperCase()
+		}).format(cents / 100);
+	let billingMessage = $derived.by(() => {
+		switch (billing?.outcome) {
+			case 'paid':
+				return {
+					ok: true,
+					text: 'Thank you. Your payment went through; Pro starts as soon as Stripe confirms it, usually within a minute.'
+				};
+			case 'cancelled':
+				return { ok: true, text: 'Checkout was cancelled. Nothing was charged.' };
+			case 'already-subscribed':
+				return {
+					ok: false,
+					text: 'You already have a subscription. Use Manage billing to change it.'
+				};
+			case 'already-pro':
+				return { ok: false, text: 'Your account is already on Pro, so there is nothing to buy.' };
+			case 'unavailable':
+				return { ok: false, text: 'Subscribing is not available at the moment.' };
+			case 'no-customer':
+				return { ok: false, text: 'There is no billing account to manage yet.' };
+			case 'failed':
+				return { ok: false, text: "That didn't go through. Please try again in a minute." };
+			default:
+				return null;
+		}
 	});
 
 	function onAvatarChange(e: Event) {
@@ -125,9 +168,9 @@
 						hidden
 					/>
 					{#if user?.avatar}
-						<label class="acct-remove"
-							><input type="checkbox" name="removeAvatar" /> Remove current avatar</label
-						>
+						<label class="acct-remove">
+							<input type="checkbox" name="removeAvatar" /> Remove current avatar
+						</label>
 					{/if}
 				</div>
 			</div>
@@ -177,8 +220,10 @@
 							class="acct-plan__meter"
 							class:acct-plan__meter--full={plan.monitors !== null &&
 								plan.monitors >= plan.monitorLimit}
-							role="presentation"><span style="inline-size:{monitorShare}%"></span></span
+							role="presentation"
 						>
+							<span style="inline-size:{monitorShare}%"></span>
+						</span>
 					</dd>
 				</div>
 				<div class="acct-plan__row">
@@ -196,8 +241,105 @@
 			</dl>
 			<p class="acct-note">
 				Limits apply when you add something or make a check faster. What you already have keeps
-				running. Paid plans are not on sale yet.
+				running.{#if !billing?.offer && !billing?.manage}
+					Paid plans are not on sale yet.{/if}
 			</p>
+			{#if billing}
+				<div class="acct-billing" id="billing">
+					{#if billingMessage}
+						<p
+							class="acct-billing__msg"
+							class:acct-billing__msg--ok={billingMessage.ok}
+							role="status"
+						>
+							{billingMessage.text}
+						</p>
+					{/if}
+					{#if billing.status === 'active'}
+						<p class="acct-current">
+							{#if billing.endsAt}
+								Your subscription is cancelled and stays on Pro until {day(billing.endsAt)}.
+							{:else if billing.renewsAt}
+								Your Pro subscription renews on {day(billing.renewsAt)}.
+							{:else}
+								Your Pro subscription is active.
+							{/if}
+						</p>
+					{:else if billing.status === 'past_due'}
+						<p class="acct-current acct-billing__warn">
+							Your last payment did not go through. Stripe is trying again, and you stay on Pro
+							meanwhile. Update your card under Manage billing.
+						</p>
+					{:else if billing.status === 'canceled' && billing.endsAt}
+						<p class="acct-current">
+							Your subscription ended on {day(billing.endsAt)}.
+						</p>
+					{:else if billing.status === 'refunded'}
+						<p class="acct-current">Your payment was refunded, so the account is on Free.</p>
+					{/if}
+					{#if billing.slowsAt}
+						<p class="acct-note">
+							On {day(billing.slowsAt)}, monitors checked faster than every {formatInterval(
+								PLANS.free.minIntervalSeconds
+							)} slow to that. Nothing is stopped or deleted, and subscribing again puts them back.
+						</p>
+					{:else if billing.slowed && billing.status !== 'active' && billing.status !== 'past_due'}
+						<p class="acct-note">
+							Monitors that were faster than Free allows now run every {formatInterval(
+								PLANS.free.minIntervalSeconds
+							)}. Subscribing again puts their old intervals back.
+						</p>
+					{/if}
+					{#if billing.offer && billing.status !== 'active' && billing.status !== 'past_due' && data.plan.reason !== 'launch'}
+						<form method="POST" action="/api/billing/checkout" class="acct-billing__buy">
+							<button type="submit" name="interval" value="monthly" class="btn btn-primary">
+								Subscribe for ${PLANS.pro.priceMonthlyUsd} a month
+							</button>
+							<button type="submit" name="interval" value="yearly" class="btn btn-ghost">
+								Or ${PLANS.pro.priceYearlyUsd} a year
+							</button>
+						</form>
+						<p class="acct-note">
+							Prices include tax. Payment is handled by Stripe, who sell Pro to you on our behalf.
+							Stripe cannot take payments from some countries, Iran among them.
+						</p>
+					{/if}
+					{#if billing.manage}
+						<form method="POST" action="/api/billing/portal">
+							<button type="submit" class="btn btn-ghost">Manage billing</button>
+						</form>
+						<p class="acct-note">
+							Change your card or plan, cancel, or download receipts on Stripe.
+						</p>
+					{/if}
+					{#if billing.manage}
+						<div class="acct-invoices">
+							<h4>Invoices</h4>
+							{#if billing.invoices === null}
+								<p class="acct-note">
+									Invoices could not be loaded. Manage billing lists them too.
+								</p>
+							{:else if billing.invoices.length === 0}
+								<p class="acct-note">No invoices yet.</p>
+							{:else}
+								<ul>
+									{#each billing.invoices as inv (inv.id)}
+										<li>
+											<span class="acct-invoices__date">{day(inv.created)}</span>
+											<span class="acct-invoices__sum">{money(inv.total, inv.currency)}</span>
+											<span class="acct-invoices__status">{inv.status}</span>
+											{#if inv.url}
+												<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Stripe's hosted invoice, not an app path -->
+												<a href={inv.url} rel="noopener noreferrer" target="_blank">View</a>
+											{/if}
+										</li>
+									{/each}
+								</ul>
+							{/if}
+						</div>
+					{/if}
+				</div>
+			{/if}
 		{/if}
 	</div>
 </div>
@@ -272,8 +414,10 @@
 								<button
 									type="submit"
 									class="btn btn-ghost"
-									aria-label={`Disconnect ${providerLabel(method.provider)}`}>Disconnect</button
+									aria-label={`Disconnect ${providerLabel(method.provider)}`}
 								>
+									Disconnect
+								</button>
 							</form>
 						{:else}
 							<span class="acct-method__state">Not connected</span>
@@ -281,8 +425,10 @@
 								class="btn btn-ghost"
 								href={resolve('/auth/connect/[provider]', { provider: method.provider })}
 								data-sveltekit-reload
-								aria-label={`Connect ${providerLabel(method.provider)}`}>Connect</a
+								aria-label={`Connect ${providerLabel(method.provider)}`}
 							>
+								Connect
+							</a>
 						{/if}
 					</li>
 				{/each}
@@ -512,6 +658,68 @@
 			grid-template-columns: 1fr;
 			gap: 4px;
 		}
+	}
+	.acct-billing {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		align-items: flex-start;
+		width: 100%;
+		max-width: 560px;
+		padding-top: 14px;
+		border-top: 1px solid var(--border);
+	}
+	.acct-billing form {
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+	.acct-billing__msg {
+		margin: 0;
+		font-size: 13px;
+		padding: 8px 10px;
+		border-radius: 6px;
+		background: var(--down-wash, var(--surface-2));
+		color: var(--down, var(--ink));
+	}
+	.acct-billing__msg--ok {
+		background: var(--up-wash);
+		color: var(--up);
+	}
+	.acct-billing__warn {
+		color: var(--pending);
+	}
+	.acct-invoices {
+		width: 100%;
+	}
+	.acct-invoices h4 {
+		margin: 0 0 6px;
+		font-size: 12.5px;
+		font-weight: 500;
+		color: var(--ink-3);
+	}
+	.acct-invoices ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.acct-invoices li {
+		display: grid;
+		grid-template-columns: 1fr auto auto auto;
+		gap: 12px;
+		align-items: center;
+		padding: 7px 0;
+		border-bottom: 1px solid var(--border);
+		font-size: 13.5px;
+		font-variant-numeric: tabular-nums;
+	}
+	.acct-invoices li:last-child {
+		border-bottom: 0;
+	}
+	.acct-invoices__status {
+		color: var(--ink-3);
+		font-size: 12px;
+		text-transform: capitalize;
 	}
 	.acct-remove {
 		display: inline-flex;

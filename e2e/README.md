@@ -34,7 +34,7 @@ This lands **incrementally**. This directory is built up in that order:
 ## The stack
 
 PocketBase is built from `deploy/pocketbase/Dockerfile`, the image production runs,
-at the `PB_VERSION` in `deploy/environments/production.vars` (#613). `setup.sh`
+at the `PB_VERSION` in `deploy/environments/example.vars` (#613). `setup.sh`
 exports it as `E2E_PB_VERSION`; set that yourself to run the suite on a newer
 PocketBase before upgrading production, and export it for any direct
 `docker compose -f docker-compose.e2e.yml …` (`e2e/setup.sh pb-version` prints it).

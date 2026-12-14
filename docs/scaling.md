@@ -64,10 +64,7 @@ monitor it has lost, so that window is one check, not one pass of them.
 
 ## Adding capacity
 
-> **Deciding** whether to add any of this — what to watch, what the thresholds
-> are, and when the right answer is to change nothing — is
-> ["When to change something"](runbook.md#when-to-change-something) in the
-> runbook. This section is what the options *are*.
+> This section is what the options *are*, not when to use them.
 
 
 In order of preference:

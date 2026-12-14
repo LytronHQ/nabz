@@ -19,6 +19,7 @@ import {
 	type ZoneRow
 } from '#lib/server/health.js';
 import { APP_VERSION, APP_COMMIT } from '#lib/version.js';
+import { currentBilling } from '#lib/server/billing/index.js';
 
 // Public fleet-health endpoint (Option 1 of the web-health design). Aggregates
 // from PocketBase only — so it works even when the web is on Netlify and can't
@@ -100,5 +101,11 @@ export const GET: RequestHandler = async ({ request }) => {
 	const code = overallStatus(items) === 'degraded' ? 503 : 200;
 	const body = authorized(request) ? debugBody(items) : publicBody(items);
 	// The version answers "is the build I just deployed the one serving?" (#489).
-	return Response.json({ ...body, version: APP_VERSION, commit: APP_COMMIT }, { status: code });
+	// `billing` answers "is Stripe configured on this deployment?" (#681): 'off'
+	// with no STRIPE_* at all, 'on' with all of them, 'partial' (a mistake, and
+	// billing stays off) otherwise. Names no value.
+	return Response.json(
+		{ ...body, version: APP_VERSION, commit: APP_COMMIT, billing: currentBilling().state },
+		{ status: code }
+	);
 };

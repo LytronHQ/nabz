@@ -4,6 +4,7 @@ import type { PageServerLoad } from './$types';
 import { getActionFailure, getFormRecord } from '#lib/utils/action-utils.js';
 import { changePassword } from '#lib/server/password.js';
 import { getPlanUsage } from '#lib/server/plan.js';
+import { accountBilling } from '#lib/server/billing/index.js';
 
 export type SignInMethod = { provider: string; linkId: string | null; since: string | null };
 
@@ -17,7 +18,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	// which of them this user has linked. _externalAuths' built-in owner rule
 	// lets the user read their own links with their own token.
 	const userId = locals.user.id;
-	const [methods, links, plan] = await Promise.all([
+	const [methods, links, plan, billing] = await Promise.all([
 		locals
 			.pb!.collection('users')
 			.listAuthMethods()
@@ -30,7 +31,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				return null;
 			}),
 		// Plan and usage against its limits (#678).
-		getPlanUsage(locals.pb!, locals.user)
+		getPlanUsage(locals.pb!, locals.user),
+		// Subscribe, Manage billing and invoices (#681). Null unless Stripe is
+		// configured here and the account may buy Pro or has paid before.
+		accountBilling(locals.pb!, locals.user, url.searchParams.get('billing')).catch((err) => {
+			console.error('reading billing failed', (err as Error)?.message);
+			return null;
+		})
 	]);
 	const available = methods?.oauth2?.enabled ? methods.oauth2.providers.map((p) => p.name) : [];
 	const signInMethods: SignInMethod[] = available.map((provider) => {
@@ -41,6 +48,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const provider = url.searchParams.get('provider') ?? '';
 	return {
 		plan,
+		billing,
 		signInMethods,
 		// null when the links could not be read: the card then says so rather than
 		// showing every provider as not connected.

@@ -105,15 +105,17 @@
 						fill="none"
 						stroke="currentColor"
 						stroke-width="2"
-						stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg
+						stroke-linecap="round"
 					>
+						<path d="M18 6 6 18M6 6l12 12" />
+					</svg>
 				</button>
 			</div>
 			<div class="wm-body">{@render children?.()}</div>
 			<div class="wm-foot">
-				<button type="button" class="btn btn-ghost" onclick={close} disabled={submitting}
-					>{cancelText}</button
-				>
+				<button type="button" class="btn btn-ghost" onclick={close} disabled={submitting}>
+					{cancelText}
+				</button>
 				<button type="button" class="btn btn-primary" onclick={onSubmit} disabled={submitting}>
 					{#if submitting}<span class="wm-spin"></span>{/if}
 					{submitText}

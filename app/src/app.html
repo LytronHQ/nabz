@@ -14,8 +14,8 @@
 			name="description"
 			content="Multi-zone uptime monitoring for developers and sysadmins. Confirmed across zones, so a bad network path doesn't page you at 3am."
 		/>
-		<!-- Social previews. og:image is root-relative; set an absolute URL once the
-		     prod domain is fixed, if a scraper needs it. -->
+		<!-- Social previews. The image and page address need an absolute URL, so the
+		     root layout adds them. -->
 		<meta property="og:site_name" content="nabz" />
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content="nabz — The pulse of your infrastructure" />
@@ -23,14 +23,12 @@
 			property="og:description"
 			content="Multi-zone uptime monitoring for developers and sysadmins. Confirmed across zones, so a bad network path doesn't page you at 3am."
 		/>
-		<meta property="og:image" content="%sveltekit.assets%/og-image.png" />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content="nabz — The pulse of your infrastructure" />
 		<meta
 			name="twitter:description"
 			content="Multi-zone uptime monitoring for developers and sysadmins. Confirmed across zones, so a bad network path doesn't page you at 3am."
 		/>
-		<meta name="twitter:image" content="%sveltekit.assets%/og-image.png" />
 		<script>
 			// Apply saved theme/accent before first paint (no flash).
 			try {

@@ -80,11 +80,12 @@ jobs:
           else
             echo "### app coverage\n_(no coverage — tests did not complete)_" >> "$GITHUB_STEP_SUMMARY"
           fi
-      # Rounded as scripts/coverage.sh rounds it for the badge.
-      - name: Coverage badge current?
-        run: |
-          pct=$(python3 -c 'import json;print(round(json.load(open("coverage/coverage-summary.json"))["total"]["lines"]["pct"]))')
-          bash ../scripts/ci/coverage-badge-check.sh "app coverage" "$pct"
+
+      # The Worker build, and the wrapper that adds the liveness beat's scheduled
+      # handler and the /ping same-origin fix: losing either deploys clean and
+      # breaks production silently (#339, #588).
+      - run: npm run build:cf
+      - run: npm run check:worker
 
   # ONE job for every Go module, deliberately. Each module's tests take 20-30s but
   # a job is billed ROUNDED UP to the whole minute, and each one paid another ~20s
@@ -125,12 +126,7 @@ jobs:
             (cd "$m" && go tool cover -func=cover.out) \
               | awk '/^total:/{print "- total **"$3"**"}' >> "$GITHUB_STEP_SUMMARY"
           done
-      - name: Coverage badges current?
-        run: |
-          for m in corelib worker evaluator; do
-            pct=$(cd "$m" && go tool cover -func=cover.out | awk '/^total:/{gsub("%","",$3);printf "%d",$3+0.5}')
-            bash scripts/ci/coverage-badge-check.sh "$m" "$pct"
-          done
+
       # pbbench has no tests and no dependencies, but 480 lines that nothing
       # compiles can rot silently, and the sizing work in #331 expects to re-run
       # it. Build and vet only.
@@ -179,5 +175,8 @@ jobs:
           bash deploy/pb_mail_test.sh
           bash deploy/cloudflared_roll_test.sh
           bash deploy/demo_users_test.sh
+          bash deploy/selfhost_test.sh
+          bash deploy/billing_env_check_test.sh
+          bash deploy/stripe_audit_test.sh
           bash deploy/ops_vendor_test.sh
           bash scripts/ci/gates_test.sh

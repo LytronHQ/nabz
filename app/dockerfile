@@ -1,7 +1,7 @@
 # The SvelteKit app as a standalone Node server (adapter-node), for self-hosting
-# on a web VM (deploy/web.yml). Netlify is unaffected — it builds with adapter-auto
-# (ADAPTER unset). Runtime config (PB_URL, PKCE key, ...) is read from the
-# environment at runtime via $app/env/private, so no rebuild to repoint.
+# on a web VM (deploy/web.yml). The hosted site is built for Cloudflare Workers
+# instead (`npm run build:cf`). Runtime config (PB_URL, PKCE key, ...) is read from
+# the environment at runtime via $app/env/private, so no rebuild to repoint.
 #
 # ORIGIN is the exception: adapter-node 6 (SvelteKit 3) no longer reads it at
 # runtime, and without it the origin is guessed from the Host header as https,

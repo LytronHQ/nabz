@@ -2,6 +2,15 @@
 
 Notable changes to nabz. Newest first.
 
+## v0.14.0
+
+_2026-12-14_
+
+- **Self-hosting on one machine** — a clean clone now installs the database, the web app, one probe and the alerting on a single server with `deploy/selfhost.sh up`.
+- **Email on port 465 works** — alert and account emails can be sent through mail servers that only offer TLS from the first byte.
+- **A comparison with Uptime Kuma** — a new page sets nabz beside Uptime Kuma, and the figures quoted for other services have been read again.
+- **Easier to find** — public pages now have a sitemap, canonical links and a preview image when shared.
+
 ## v0.13.6
 
 _2026-11-09_

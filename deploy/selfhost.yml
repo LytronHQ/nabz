@@ -1,0 +1,158 @@
+# Single-host install: all four roles on one Docker host, on one compose network
+# (#734). Brought up and bootstrapped by deploy/selfhost.sh, which also writes the
+# env file this reads:
+#
+#   deploy/selfhost.sh up
+#
+# Why a file of its own rather than the four role files together: worker.yml and
+# central.yml both read PB_URL / PB_ADMIN_USERNAME / PB_ADMIN_PASSWORD, for two
+# different service accounts, so one env file cannot feed both; and each role file
+# publishes fixed host ports (3000, 8080, 8090) meant for a host of its own. The
+# images are the same: the same Dockerfiles, the same pinned PocketBase build.
+#
+# Every value comes from deploy/selfhost.env (generated, 0600, gitignored). The
+# `:?` markers stop compose with a pointer to the script instead of starting a
+# stack with empty credentials.
+name: nabz
+
+x-pb-login: &pb-login
+  PB_URL: http://pocketbase:8090
+  PB_AUTH_COLLECTION: service_accounts
+
+services:
+  pocketbase:
+    build:
+      context: ./pocketbase
+      args:
+        PB_VERSION: ${PB_VERSION:-0.40.5}
+        PB_SHA256: ${PB_SHA256:-}
+        PB_ARCH: ${PB_ARCH:-amd64}
+    image: nabz-pocketbase:${PB_VERSION:-0.40.5}
+    restart: unless-stopped
+    # Loopback only: the other roles reach it on the compose network, and the
+    # admin UI is for the operator (ssh -L 8090:127.0.0.1:8090 <host>).
+    ports:
+      - '127.0.0.1:${PB_PORT:-8090}:8090'
+    volumes:
+      - pb_data:/pb_data
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8090/api/health']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build:
+      context: ..
+      dockerfile: worker/dockerfile
+      args:
+        BUILD_VERSION: ${BUILD_VERSION:-dev}
+        BUILD_COMMIT: ${BUILD_COMMIT:-unknown}
+    image: nabz-worker:${BUILD_VERSION:-dev}
+    restart: unless-stopped
+    # Above the worker's 25 s drain, so in-flight checks are written (#417).
+    stop_grace_period: 30s
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+    environment:
+      <<: *pb-login
+      PB_ADMIN_USERNAME: ${WORKER_PB_USERNAME:?run deploy/selfhost.sh up}
+      PB_ADMIN_PASSWORD: ${WORKER_PB_PASSWORD:?run deploy/selfhost.sh up}
+      REGION_NAME: ${REGION_NAME:-local}
+      # Fixed, not the container id: a new id on every recreate makes the zone
+      # count dead and live workers together until the roster TTL expires.
+      WORKER_ID: ${REGION_NAME:-local}-1
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-}
+      # Checks of private, loopback and link-local addresses are refused (#669)
+      # unless this is "true" (a box watching its own LAN).
+      ALLOW_PRIVATE_TARGETS: ${ALLOW_PRIVATE_TARGETS:-}
+      HEALTH_DEBUG_TOKEN: ${HEALTH_DEBUG_TOKEN:-}
+    healthcheck:
+      test: ['CMD', '/app/worker', '--health-check']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  evaluator:
+    build:
+      context: ..
+      dockerfile: evaluator/dockerfile
+      args:
+        BUILD_VERSION: ${BUILD_VERSION:-dev}
+        BUILD_COMMIT: ${BUILD_COMMIT:-unknown}
+    image: nabz-evaluator:${BUILD_VERSION:-dev}
+    restart: unless-stopped
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+    environment:
+      <<: *pb-login
+      PB_ADMIN_USERNAME: ${EVALUATOR_PB_USERNAME:?run deploy/selfhost.sh up}
+      PB_ADMIN_PASSWORD: ${EVALUATOR_PB_PASSWORD:?run deploy/selfhost.sh up}
+      # Optional alert email; webhook and push channels need none of it.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      ALLOW_PRIVATE_TARGETS: ${ALLOW_PRIVATE_TARGETS:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      DEADMAN_SECONDS: ${DEADMAN_SECONDS:-90}
+      OPS_WEBHOOK_URL: ${OPS_WEBHOOK_URL:-}
+      CERT_EXPIRY_WARN_DAYS: ${CERT_EXPIRY_WARN_DAYS:-14}
+      HEALTH_DEBUG_TOKEN: ${HEALTH_DEBUG_TOKEN:-}
+      # With the shared token, the evaluator drives the web's check-in beat; the
+      # Node build has no Cron Trigger of its own (#656).
+      WEB_URL: http://web:3000
+    healthcheck:
+      test: ['CMD', '/app/evaluator', '--health-check']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  web:
+    build:
+      context: ..
+      dockerfile: app/dockerfile
+      args:
+        GIT_COMMIT: ${BUILD_COMMIT:-}
+        # Baked in at build time since SvelteKit 3; a different ORIGIN needs a
+        # rebuild, which `selfhost.sh up` does (#330).
+        ORIGIN: ${ORIGIN:?run deploy/selfhost.sh up}
+    image: nabz-web:${BUILD_VERSION:-dev}
+    restart: unless-stopped
+    depends_on:
+      pocketbase:
+        condition: service_healthy
+    ports:
+      - '${WEB_BIND:-0.0.0.0}:${WEB_PORT:-3000}:3000'
+    environment:
+      PB_URL: http://pocketbase:8090
+      ORIGIN: ${ORIGIN}
+      HOST: 0.0.0.0
+      PORT: 3000
+      PKCE_FLOW_ENCRYPTION_KEY: ${PKCE_FLOW_ENCRYPTION_KEY:?run deploy/selfhost.sh up}
+      # Heartbeat check-ins (/ping/<token>) write with a service account; the
+      # worker's, as remote-deploy.sh does.
+      WEB_PB_COLLECTION: service_accounts
+      WEB_PB_USERNAME: ${WORKER_PB_USERNAME}
+      WEB_PB_PASSWORD: ${WORKER_PB_PASSWORD}
+      HEALTH_DEBUG_TOKEN: ${HEALTH_DEBUG_TOKEN:-}
+      # false while ORIGIN is plain http: a browser drops a Secure cookie there
+      # (except on localhost) and every sign-in looks like a wrong password (#394).
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      # HOSTED_PLANS is deliberately absent: unset, every account is unlimited.
+      # The Free/Pro limits are nabz.sh's own (#694).
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:3000/signin || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pb_data:

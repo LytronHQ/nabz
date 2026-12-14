@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -855,6 +856,14 @@ func headerSafe(v string) string {
 // own, so a relay that stalled would have held the evaluation pass.
 const smtpTimeout = 20 * time.Second
 
+// implicitTLSPort is the SMTP port where TLS starts with the first byte; every
+// other port upgrades with STARTTLS. Both are variables for the test, which can
+// neither bind 465 nor use a public certificate.
+var (
+	implicitTLSPort = "465"
+	smtpRootCAs     *x509.CertPool // nil: the system roots
+)
+
 func sendEmail(cfg alertConfig, to, subject, body string) error {
 	addr := net.JoinHostPort(cfg.smtpHost, cfg.smtpPort)
 	msg := fmt.Sprintf("From: %s\r\nTo: %s\r\nSubject: %s\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n%s",
@@ -865,6 +874,11 @@ func sendEmail(cfg alertConfig, to, subject, body string) error {
 		return err
 	}
 	_ = conn.SetDeadline(time.Now().Add(smtpTimeout))
+	tlsConfig := &tls.Config{ServerName: cfg.smtpHost, RootCAs: smtpRootCAs}
+	if cfg.smtpPort == implicitTLSPort {
+		// NewClient sees the *tls.Conn, so PlainAuth knows the channel is encrypted.
+		conn = tls.Client(conn, tlsConfig)
+	}
 	c, err := smtp.NewClient(conn, cfg.smtpHost)
 	if err != nil {
 		conn.Close()
@@ -872,7 +886,7 @@ func sendEmail(cfg alertConfig, to, subject, body string) error {
 	}
 	defer c.Close()
 	if ok, _ := c.Extension("STARTTLS"); ok {
-		if err := c.StartTLS(&tls.Config{ServerName: cfg.smtpHost}); err != nil {
+		if err := c.StartTLS(tlsConfig); err != nil {
 			return err
 		}
 	}

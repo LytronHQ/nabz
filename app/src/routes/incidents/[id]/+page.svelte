@@ -118,8 +118,10 @@
 					stroke="currentColor"
 					stroke-width="1.9"
 					stroke-linecap="round"
-					stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg
+					stroke-linejoin="round"
 				>
+					<path d="M20 6L9 17l-5-5"></path>
+				</svg>
 				Acknowledge
 			</button>
 		{/if}
@@ -136,8 +138,10 @@
 					stroke="currentColor"
 					stroke-width="1.8"
 					stroke-linecap="round"
-					stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg
+					stroke-linejoin="round"
 				>
+					<path d="M12 19V5M5 12l7-7 7 7"></path>
+				</svg>
 				Escalate
 			</button>
 		{/if}
@@ -148,8 +152,10 @@
 				stroke="currentColor"
 				stroke-width="1.8"
 				stroke-linecap="round"
-				stroke-linejoin="round"><path d="M3 12h3l2-6 4 12 2.5-7 1.5 3H21"></path></svg
+				stroke-linejoin="round"
 			>
+				<path d="M3 12h3l2-6 4 12 2.5-7 1.5 3H21"></path>
+			</svg>
 			View monitor
 		</a>
 	</div>
@@ -195,9 +201,9 @@
 	</div>
 	<div class="meta-grid">
 		<div>
-			<span class="k">Monitor</span><a href={resolve('/monitors/[id]', { id: monitor.id })}
-				>{monitor.name}</a
-			>
+			<span class="k">Monitor</span><a href={resolve('/monitors/[id]', { id: monitor.id })}>
+				{monitor.name}
+			</a>
 		</div>
 
 		<div>

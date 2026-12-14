@@ -55,6 +55,16 @@ export function checksPerDay(
 		.map(([day, checks]) => ({ day, checks }));
 }
 
+/** Of the accounts old enough to judge, how many still have an enabled monitor:
+ *  did a new user stay (#731). */
+export function retention(
+	oldAccounts: Array<{ id: string }>,
+	enabledMonitors: Array<Record<string, unknown>>
+): { kept: number; of: number } {
+	const owners = new Set(enabledMonitors.map((m) => m.user));
+	return { kept: oldAccounts.filter((a) => owners.has(a.id)).length, of: oldAccounts.length };
+}
+
 // --- the aggregate ---
 
 export type UsageStats = {
@@ -63,6 +73,7 @@ export type UsageStats = {
 	monitors: { total: number; active: number; paused: number; newThisWeek: number };
 	activeUsers: number; // distinct owners with ≥1 enabled monitor
 	usersWithChannel: number;
+	activeAfterWeek: { kept: number; of: number };
 	activity: {
 		checksPerDay: Array<{ day: string; checks: number }>;
 		incidentsTotal: number;
@@ -108,7 +119,8 @@ async function collect(pb: PocketBase): Promise<UsageStats> {
 		delivered90d,
 		failed90d,
 		dependencies,
-		dayRollups
+		dayRollups,
+		weekOldUsers
 	] = await Promise.all([
 		total(pb, 'users'),
 		total(pb, 'users', 'verified = true'),
@@ -137,7 +149,8 @@ async function collect(pb: PocketBase): Promise<UsageStats> {
 		pb.collection('rollups').getFullList<{ bucket_start?: string; check_count?: number }>({
 			filter: `period = "day" && bucket_start >= "${dayRollupsSince}"`,
 			fields: 'bucket_start,check_count'
-		})
+		}),
+		pb.collection('users').getFullList({ filter: `created < "${weekAgo}"`, fields: 'id' })
 	]);
 
 	return {
@@ -156,6 +169,7 @@ async function collect(pb: PocketBase): Promise<UsageStats> {
 		},
 		activeUsers: distinctCount(enabledMonitorOwners, 'user'),
 		usersWithChannel: distinctCount(channelRows, 'user'),
+		activeAfterWeek: retention(weekOldUsers, enabledMonitorOwners),
 		activity: {
 			checksPerDay: checksPerDay(dayRollups),
 			incidentsTotal,
