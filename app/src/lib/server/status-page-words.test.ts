@@ -57,7 +57,13 @@ describe('refused words', () => {
 });
 
 describe('the status page form', () => {
-	const base = { title: 'Acme', slug: 'acme', description: '', monitors: ['m'] };
+	const base = {
+		title: 'Acme',
+		slug: 'acme',
+		description: '',
+		monitors: ['m'],
+		theme: 'auto' as const
+	};
 
 	it('says which field and why', () => {
 		const errors = validateStatusPage({ ...base, title: 'PayPal status', slug: 'nabz' });

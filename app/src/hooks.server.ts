@@ -4,6 +4,7 @@ import { dev } from '$app/env';
 import { COOKIE_SECURE } from '$app/env/private';
 import { readAnonToken } from '#lib/server/anon.js';
 import { cookieSecure } from '#lib/server/cookie-secure.js';
+import { pageThemeHtml } from '#lib/page-theme.js';
 import { CNAME_TARGET, hostnameError } from '#lib/custom-domain.js';
 import { customDomainsEnabled } from '#lib/server/custom-domains.js';
 import { createPocketBase } from '#lib/server/pb-client.js';
@@ -88,7 +89,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		return resolve(event, {
 			// nabz's install prompt and social cards do not belong on their domain.
 			transformPageChunk: ({ html }) =>
-				html.replace(
+				pageThemeHtml(html, event.locals.pageTheme).replace(
 					/<link rel="manifest"[^>]*>|<meta\s+(property="og:|name="twitter:|name="description")[^>]*>/g,
 					''
 				)
@@ -143,7 +144,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Anonymous "try it" session (#269) — the signed token, independent of auth.
 	event.locals.anonSession = readAnonToken(event.cookies);
 
-	const response = await resolve(event);
+	const response = await resolve(event, {
+		// Set by the public status page's load (#773).
+		transformPageChunk: ({ html }) => pageThemeHtml(html, event.locals.pageTheme)
+	});
 
 	// COOKIE_SECURE, not the build mode (#394). `dev` is a BUILD-time constant, so
 	// a production build served over plain HTTP — which is what the libvirt dev

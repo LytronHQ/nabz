@@ -8,6 +8,7 @@ import {
 	getDomain,
 	removeDomain
 } from '#lib/server/custom-domains.js';
+import { pageTheme } from '#lib/page-theme.js';
 import { getAccountPlan } from '#lib/server/plan.js';
 import { serviceClient } from '#lib/server/service-pb.js';
 
@@ -46,7 +47,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 			title: rec.title as string,
 			slug: rec.slug as string,
 			description: (rec.description as string) ?? '',
-			monitors: (rec.monitors as string[]) ?? []
+			monitors: (rec.monitors as string[]) ?? [],
+			theme: pageTheme(rec.theme)
 		},
 		monitors: monitors.map((m) => ({ id: m.id, name: m.name as string }))
 	};

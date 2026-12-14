@@ -2541,6 +2541,21 @@
         "presentable": false,
         "required": false,
         "system": false,
+        "id": "sp_theme00001",
+        "maxSelect": 1,
+        "name": "theme",
+        "type": "select",
+        "values": [
+          "auto",
+          "light",
+          "dark"
+        ]
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
         "id": "sp_created001",
         "name": "created",
         "onCreate": true,
@@ -2777,6 +2792,24 @@
         "pattern": "",
         "primaryKey": false,
         "type": "text"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "id": "cd_live000001",
+        "name": "live",
+        "type": "bool"
+      },
+      {
+        "hidden": false,
+        "presentable": false,
+        "required": false,
+        "system": false,
+        "id": "cd_checked001",
+        "name": "checked",
+        "type": "number"
       },
       {
         "hidden": false,

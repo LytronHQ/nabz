@@ -16,7 +16,7 @@ async function openEditor(page: Page) {
 	await page.goto('/status-pages');
 	await page
 		.getByRole('listitem')
-		.filter({ hasText: SLUG })
+		.filter({ hasText: `Own domain ${RUN}` })
 		.getByRole('link', { name: 'Edit' })
 		.click();
 	await expect(page.getByRole('heading', { name: 'Custom domain' })).toBeVisible();
@@ -48,8 +48,20 @@ test.describe.serial('a status page on its own domain', () => {
 		await page.getByLabel('Title').fill(`Own domain ${RUN}`);
 		await page.getByLabel('Address').fill(SLUG);
 		await page.getByRole('checkbox', { name: SHOWN }).check();
+		await page.getByLabel('Page theme').selectOption('dark');
 		await page.getByRole('button', { name: 'Create page' }).click();
 		await expect(page.getByText(`Your page is live at /s/${SLUG}.`)).toBeVisible();
+
+		// The page keeps its own theme against the viewer's app theme and device (#773).
+		await page.emulateMedia({ colorScheme: 'light' });
+		await page.evaluate(() => {
+			localStorage.setItem('wm-theme', 'light');
+			localStorage.setItem('wm-accent', 'blue');
+		});
+		await page.goto(`/s/${SLUG}`);
+		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+		await expect(page.locator('html')).not.toHaveAttribute('data-accent', /./);
+		await page.evaluate(() => localStorage.clear());
 
 		await openEditor(page);
 		await page.getByLabel('Domain').fill('www.nabz.sh');
@@ -83,6 +95,14 @@ test.describe.serial('a status page on its own domain', () => {
 		expect(activated.status).toBe(200);
 		await page.reload();
 		await expect(page.getByText('Live', { exact: true })).toBeVisible();
+
+		// One address from now on: the domain.
+		await expect(page.getByText(`Served at https://${HOST}.`)).toBeVisible();
+		const old = await fetch(new URL(`/s/${SLUG}`, WEB), { redirect: 'manual' });
+		expect(old.status).toBe(302);
+		expect(old.headers.get('location')).toBe(`https://${HOST}/`);
+		await page.goto('/status-pages');
+		await expect(page.getByText(`https://${HOST}`)).toBeVisible();
 	});
 
 	test('the domain serves the status page and nothing else, with no cookie', async () => {
@@ -95,6 +115,13 @@ test.describe.serial('a status page on its own domain', () => {
 		await expect(home.page.getByRole('navigation')).toHaveCount(0);
 		await expect(home.page.getByText(/Updated .* UTC/)).toBeVisible();
 		expect(home.res.headers()['set-cookie']).toBeUndefined();
+		await expect(home.page.locator('html')).toHaveAttribute('data-theme', 'dark');
+		const [r, g, b] = await home.page.locator('body').evaluate((el) =>
+			getComputedStyle(el)
+				.backgroundColor.match(/[\d.]+/g)!
+				.map(Number)
+		);
+		expect(r + g + b).toBeLessThan(150);
 		expect(await home.page.locator('link[rel="manifest"]').count()).toBe(0);
 		// The stylesheet loaded from the customer's host too.
 		expect(await home.page.locator('.sp').evaluate((el) => getComputedStyle(el).maxWidth)).toBe(

@@ -2,6 +2,8 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { getAccountPlan } from '#lib/server/plan.js';
 import { statusPageLimitMessage } from '#lib/plans.js';
+import { customDomainsEnabled, liveDomains } from '#lib/server/custom-domains.js';
+import { serviceClient } from '#lib/server/service-pb.js';
 import { readStatusPageForm, saveStatusPage } from '#lib/server/status-pages.js';
 
 // The owner's list of status pages and the form for a new one (#679).
@@ -21,11 +23,21 @@ export const load: PageServerLoad = async ({ locals }) => {
 		}),
 		getAccountPlan(pb, locals.user)
 	]);
+	// Only changes the address shown: the list works without it.
+	let domains: Record<string, string> = {};
+	if (customDomainsEnabled()) {
+		try {
+			domains = await liveDomains(await serviceClient(), locals.user.id);
+		} catch (err) {
+			console.error('custom domain: list failed', (err as Error)?.message);
+		}
+	}
 	return {
 		pages: pages.map((p) => ({
 			id: p.id,
 			title: p.title as string,
 			slug: p.slug as string,
+			domain: domains[p.id] ?? null,
 			count: ((p.monitors as string[]) ?? []).length
 		})),
 		monitors: monitors.map((m) => ({ id: m.id, name: m.name as string })),

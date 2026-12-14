@@ -33,8 +33,10 @@
 			// Apply saved theme/accent before first paint (no flash).
 			try {
 				var d = document.documentElement;
-				var t = localStorage.getItem('wm-theme');
-				var a = localStorage.getItem('wm-accent');
+				// A status page carries its own theme (#773): the viewer's does not apply.
+				var own = d.hasAttribute('data-page-theme');
+				var t = own ? d.getAttribute('data-theme') : localStorage.getItem('wm-theme');
+				var a = own ? null : localStorage.getItem('wm-accent');
 				if (t === 'light' || t === 'dark') d.setAttribute('data-theme', t);
 				if (a) d.setAttribute('data-accent', a);
 				// Bridge to Tailwind's .dark class (for flowbite's dark: variants).

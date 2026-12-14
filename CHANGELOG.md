@@ -2,6 +2,13 @@
 
 Notable changes to nabz. Newest first.
 
+## v0.17.0
+
+_2026-12-14_
+
+- **A theme for each status page** — automatic, light or dark, the same on nabz.sh and on your own domain.
+- **One address per status page** — once your domain is live, the old `/s/` address forwards to it.
+
 ## v0.16.2
 
 _2026-12-14_
