@@ -4,6 +4,8 @@ import { dev } from '$app/env';
 import { COOKIE_SECURE } from '$app/env/private';
 import { readAnonToken } from '#lib/server/anon.js';
 import { cookieSecure } from '#lib/server/cookie-secure.js';
+import { CNAME_TARGET, hostnameError } from '#lib/custom-domain.js';
+import { customDomainsEnabled } from '#lib/server/custom-domains.js';
 import { createPocketBase } from '#lib/server/pb-client.js';
 
 /** Where a user with `must_change_password` is sent. */
@@ -36,7 +38,71 @@ export function isPasswordChangeExempt(pathname: string): boolean {
 	return false;
 }
 
+/** The route that renders a status page on a customer's own domain (#765). */
+const CUSTOM_DOMAIN_PATH = '/custom-domain';
+
+function requestHost(request: Request, url: URL): string {
+	// The header, not url.host: adapter-node builds the URL from its own ORIGIN.
+	return (request.headers.get('host') ?? url.host)
+		.toLowerCase()
+		.replace(/:\d+$/, '')
+		.replace(/\.$/, '');
+}
+
+/** The request's hostname when it is a customer's domain, else null. */
+function customHost(request: Request, url: URL): string | null {
+	if (!customDomainsEnabled()) return null;
+	const host = requestHost(request, url);
+	return hostnameError(host) === null ? host : null;
+}
+
+/**
+ * A customer's domain serves their status page and nothing else: no sign-in, no
+ * app, no API, and no cookie read or set. Their domain is not ours, so a session
+ * must never exist on it.
+ */
+async function serveCustomDomain(
+	event: Parameters<Handle>[0]['event'],
+	host: string
+): Promise<Response> {
+	const plain = (status: number, text: string) =>
+		new Response(text, { status, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+	const method = event.request.method;
+	if (event.url.pathname !== '/' || (method !== 'GET' && method !== 'HEAD')) {
+		return plain(404, 'Not found');
+	}
+	const res = await event.fetch(`${CUSTOM_DOMAIN_PATH}?host=${encodeURIComponent(host)}`);
+	if (res.status === 404) return plain(404, 'No status page at this address.');
+	if (!res.ok) return plain(res.status, 'This status page is temporarily unavailable.');
+	const headers = new Headers(res.headers);
+	headers.delete('set-cookie');
+	return new Response(res.body, { status: res.status, headers });
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
+	// Only the request made just above may reach the route: it names the host.
+	// The route id, not the path: SvelteKit matches the decoded path, so
+	// /%63ustom-domain reached this route past a check on the raw one.
+	if (event.route.id === CUSTOM_DOMAIN_PATH) {
+		if (!event.isSubRequest) return new Response('Not found', { status: 404 });
+		return resolve(event, {
+			// nabz's install prompt and social cards do not belong on their domain.
+			transformPageChunk: ({ html }) =>
+				html.replace(
+					/<link rel="manifest"[^>]*>|<meta\s+(property="og:|name="twitter:|name="description")[^>]*>/g,
+					''
+				)
+		});
+	}
+	// The CNAME target is a name on our own zone: the catch-all route would put the
+	// whole app on it.
+	if (customDomainsEnabled() && requestHost(event.request, event.url) === CNAME_TARGET) {
+		return new Response('Not found', { status: 404 });
+	}
+
+	const host = customHost(event.request, event.url);
+	if (host) return serveCustomDomain(event, host);
+
 	// Carries the Cloudflare Access service token and disables auto-cancellation
 	// (see #lib/server/pb-client).
 	event.locals.pb = createPocketBase();

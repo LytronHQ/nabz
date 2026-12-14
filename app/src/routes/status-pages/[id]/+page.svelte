@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { Alert, Meta, PageHeader } from '#lib/components/common/index.js';
+	import CustomDomain from '#lib/components/status-pages/custom-domain.svelte';
 	import StatusPageForm from '#lib/components/status-pages/form.svelte';
 
 	let { data, form } = $props();
@@ -50,6 +51,14 @@
 		{/key}
 	</div>
 </div>
+
+{#if data.customDomain}
+	<CustomDomain
+		{...data.customDomain}
+		error={(form as { domainError?: string } | null)?.domainError}
+		typed={(form as { hostname?: string } | null)?.hostname}
+	/>
+{/if}
 
 <div class="card">
 	<div class="card__h"><h3>Delete this page</h3></div>

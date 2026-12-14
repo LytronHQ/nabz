@@ -24,6 +24,7 @@
 	// /pricing and /tools (#682, #684) carry their own public header the same way.
 	let publicPage = $derived(
 		page.url.pathname.startsWith('/s/') ||
+			page.url.pathname === '/custom-domain' ||
 			page.url.pathname === '/pricing' ||
 			page.url.pathname === '/tools' ||
 			page.url.pathname.startsWith('/tools/') ||

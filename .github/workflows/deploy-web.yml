@@ -106,6 +106,8 @@ jobs:
           STRIPE_PRICE_ID_PRO_YEARLY: ${{ secrets.STRIPE_PRICE_ID_PRO_YEARLY }}
           # Accounts that see Subscribe before PRO_ON_SALE (addresses or @domains).
           BILLING_PREVIEW_EMAILS: ${{ vars.BILLING_PREVIEW_EMAILS }}
+          # Custom status page domains (#765). Optional: empty, the feature is off.
+          CF_SAAS_TOKEN: ${{ secrets.CF_SAAS_TOKEN }}
         run: |
           set -euo pipefail
           for req in CF_ACCESS_CLIENT_ID CF_ACCESS_CLIENT_SECRET WEB_PB_PASSWORD; do
@@ -120,14 +122,14 @@ jobs:
             --arg vp "$VAPID_PUBLIC_KEY" \
             --arg sk "$STRIPE_SECRET_KEY" --arg sw "$STRIPE_WEBHOOK_SECRET" \
             --arg spm "$STRIPE_PRICE_ID_PRO_MONTHLY" --arg spy "$STRIPE_PRICE_ID_PRO_YEARLY" \
-            --arg bp "$BILLING_PREVIEW_EMAILS" \
+            --arg bp "$BILLING_PREVIEW_EMAILS" --arg saas "$CF_SAAS_TOKEN" \
             '{PKCE_FLOW_ENCRYPTION_KEY:$pkce, WEB_PB_USERNAME:$u, WEB_PB_PASSWORD:$p,
               HEALTH_DEBUG_TOKEN:$h, ADMIN_EMAILS:$a,
               CF_ACCESS_CLIENT_ID:$ci, CF_ACCESS_CLIENT_SECRET:$cs,
               VAPID_PUBLIC_KEY:$vp,
               STRIPE_SECRET_KEY:$sk, STRIPE_WEBHOOK_SECRET:$sw,
               STRIPE_PRICE_ID_PRO_MONTHLY:$spm, STRIPE_PRICE_ID_PRO_YEARLY:$spy,
-              BILLING_PREVIEW_EMAILS:$bp}' \
+              BILLING_PREVIEW_EMAILS:$bp, CF_SAAS_TOKEN:$saas}' \
             | if [ -n "${WRANGLER_ENV:-}" ]; then npx --yes wrangler secret bulk --env "$WRANGLER_ENV"; else npx --yes wrangler secret bulk; fi
 
       - name: Access must be in the path

@@ -3,7 +3,7 @@
 FROM node:20-alpine
 
 WORKDIR /app
-COPY server.mjs stripe.mjs /app/
+COPY server.mjs stripe.mjs cloudflare.mjs /app/
 
 ENV PORT=8080 TCP_PORT=9090
 EXPOSE 8080 9090
