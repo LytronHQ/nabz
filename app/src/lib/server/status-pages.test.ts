@@ -189,7 +189,13 @@ describe('loadPublicStatusPage (#679)', () => {
 
 describe('saveStatusPage (#679)', () => {
 	const user = { id: OWNER, created: '2030-01-01 00:00:00.000Z' };
-	const input = { title: 'Status', slug: 'my-status', description: '', monitors: ['mA', 'mX'] };
+	const input = {
+		title: 'Status',
+		slug: 'my-status',
+		description: '',
+		monitors: ['mA', 'mX'],
+		theme: 'auto' as const
+	};
 
 	it('drops a monitor that is not the owner’s', async () => {
 		const { pb, created } = fakePb({ ...DB(), status_pages: [] });
@@ -238,13 +244,21 @@ describe('saveStatusPage (#679)', () => {
 
 describe('validation', () => {
 	it('checks title, slug and monitors', () => {
-		expect(validateStatusPage({ title: '', slug: 'A b', description: '', monitors: [] })).toEqual({
+		expect(
+			validateStatusPage({ title: '', slug: 'A b', description: '', monitors: [], theme: 'auto' })
+		).toEqual({
 			title: expect.any(String),
 			slug: expect.any(String),
 			monitors: expect.any(String)
 		});
 		expect(
-			validateStatusPage({ title: 'ok', slug: 'ok-1', description: '', monitors: ['m'] })
+			validateStatusPage({
+				title: 'ok',
+				slug: 'ok-1',
+				description: '',
+				monitors: ['m'],
+				theme: 'auto'
+			})
 		).toEqual({});
 	});
 
@@ -258,7 +272,8 @@ describe('validation', () => {
 			title: 'Acme',
 			slug: 'acme-status',
 			description: '',
-			monitors: ['m1']
+			monitors: ['m1'],
+			theme: 'auto'
 		});
 	});
 });

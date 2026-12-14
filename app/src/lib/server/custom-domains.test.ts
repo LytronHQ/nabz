@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type PocketBase from 'pocketbase';
-import { addDomain, checkDomain, getDomain, proofRecord, removeDomain } from './custom-domains.js';
+import {
+	addDomain,
+	checkDomain,
+	getDomain,
+	liveDomainOf,
+	proofRecord,
+	removeDomain
+} from './custom-domains.js';
 
 vi.mock('$app/env/private', () => ({
 	HOSTED_PLANS: 'true',
@@ -179,5 +186,38 @@ describe('an existing custom domain (#765)', () => {
 		answers.DELETE = { status: 404, body: { success: false, errors: [{ code: 1436 }] } };
 		expect(await removeDomain(kept.pb, OWNER, 'page1')).toEqual({ ok: true });
 		expect(kept.domains).toHaveLength(0);
+	});
+});
+
+// /s/<slug> forwards to the domain (#773), so a stored "live" must not outlive the domain.
+describe('the one address of a status page', () => {
+	const hostname = (status: string) => ({
+		status: 200,
+		body: { success: true, result: { id: 'ch1', status, ssl: { status: 'active' } } }
+	});
+
+	it('is its domain once Cloudflare says so, asked at most every few minutes', async () => {
+		const { pb } = fakePb({ custom_domains: [row] });
+		answers.GET = hostname('active');
+		expect(await liveDomainOf(pb, 'page1')).toBe('status.example.com');
+		expect(await liveDomainOf(pb, 'page1')).toBe('status.example.com');
+		expect(calls).toEqual(['GET /ch1']);
+	});
+
+	it.each([
+		['the CNAME is gone', hostname('moved')],
+		['the hostname was deleted', { status: 404, body: { success: false } }]
+	])('is /s/ again when %s', async (_, answer) => {
+		const { pb } = fakePb({ custom_domains: [{ ...row, live: true, checked: 0 }] });
+		answers.GET = answer;
+		expect(await liveDomainOf(pb, 'page1')).toBeNull();
+	});
+
+	it('keeps what it knew while Cloudflare cannot be asked, without asking on every visit', async () => {
+		const { pb } = fakePb({ custom_domains: [{ ...row, live: true, checked: 0 }] });
+		answers.GET = { status: 500, body: { success: false } };
+		expect(await liveDomainOf(pb, 'page1')).toBe('status.example.com');
+		expect(await liveDomainOf(pb, 'page1')).toBe('status.example.com');
+		expect(calls).toEqual(['GET /ch1']);
 	});
 });

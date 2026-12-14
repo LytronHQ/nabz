@@ -3,12 +3,14 @@
 	// The status page fields (#679), shared by the new and edit forms. Plain named
 	// inputs: both forms are SvelteKit form actions, so this posts as is.
 	interface Props {
-		values: { title: string; slug: string; description: string; monitors: string[] };
+		values: { title: string; slug: string; description: string; monitors: string[]; theme: string };
 		monitors: { id: string; name: string }[];
 		errors?: Record<string, string>;
 		origin: string;
+		/** The live custom domain, which is then the page's address (#773). */
+		domain?: string | null;
 	}
-	let { values, monitors, errors = {}, origin }: Props = $props();
+	let { values, monitors, errors = {}, origin, domain = null }: Props = $props();
 
 	// svelte-ignore state_referenced_locally
 	let slug = $state(values.slug);
@@ -55,7 +57,11 @@
 		{#if errors.slug}<span class="field-err field-err--flow">{errors.slug}</span>{:else}<span
 				class="spf-hint"
 			>
-				{origin}/s/{slug || 'your-name'}
+				{#if domain}
+					Served at https://{domain}. {origin}/s/{slug} forwards there.
+				{:else}
+					{origin}/s/{slug || 'your-name'}
+				{/if}
 			</span>{/if}
 	</div>
 
@@ -65,6 +71,15 @@
 			>{values.description}</textarea
 		>
 		{#if errors.description}<span class="field-err field-err--flow">{errors.description}</span>{/if}
+	</div>
+
+	<div class="field">
+		<label for="sp-theme">Page theme</label>
+		<select id="sp-theme" name="theme" class="form-input" value={values.theme}>
+			<option value="auto">Automatic (follows the visitor's device)</option>
+			<option value="light">Light</option>
+			<option value="dark">Dark</option>
+		</select>
 	</div>
 
 	<fieldset class="spf-mons">

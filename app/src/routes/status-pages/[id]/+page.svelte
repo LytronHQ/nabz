@@ -11,10 +11,17 @@
 	let values = $derived(
 		(
 			form as {
-				input?: { title: string; slug: string; description: string; monitors: string[] };
+				input?: {
+					title: string;
+					slug: string;
+					description: string;
+					monitors: string[];
+					theme: string;
+				};
 			} | null
 		)?.input ?? data.statusPage
 	);
+	let domain = $derived(data.customDomain?.domain?.live ? data.customDomain.domain.hostname : null);
 </script>
 
 <Meta title={`Edit ${data.statusPage.title}`} />
@@ -25,6 +32,7 @@
 		<a
 			class="btn btn-ghost"
 			href={resolve('/s/[slug]', { slug: data.statusPage.slug })}
+			data-sveltekit-reload
 			target="_blank"
 			rel="noopener"
 		>
@@ -43,7 +51,13 @@
 	<div class="spe-body">
 		{#key form}
 			<form method="POST" action="?/update" use:enhance>
-				<StatusPageForm {values} monitors={data.monitors} {errors} origin={page.url.origin} />
+				<StatusPageForm
+					{values}
+					monitors={data.monitors}
+					{errors}
+					origin={page.url.origin}
+					{domain}
+				/>
 				<div class="spe-actions">
 					<button type="submit" class="btn btn-primary">Save changes</button>
 				</div>

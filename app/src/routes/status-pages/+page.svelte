@@ -11,9 +11,15 @@
 	let values = $derived(
 		(
 			form as {
-				input?: { title: string; slug: string; description: string; monitors: string[] };
+				input?: {
+					title: string;
+					slug: string;
+					description: string;
+					monitors: string[];
+					theme: string;
+				};
 			} | null
-		)?.input ?? { title: '', slug: '', description: '', monitors: [] }
+		)?.input ?? { title: '', slug: '', description: '', monitors: [], theme: 'auto' }
 	);
 </script>
 
@@ -50,10 +56,11 @@
 						<a
 							class="spm-url"
 							href={resolve('/s/[slug]', { slug: p.slug })}
+							data-sveltekit-reload
 							target="_blank"
 							rel="noopener"
 						>
-							{page.url.origin}/s/{p.slug}
+							{p.domain ? `https://${p.domain}` : `${page.url.origin}/s/${p.slug}`}
 						</a>
 					</div>
 					<span class="spm-count">{p.count} {p.count === 1 ? 'monitor' : 'monitors'}</span>

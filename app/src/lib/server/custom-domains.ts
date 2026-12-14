@@ -107,6 +107,66 @@ async function firstRow(pb: PocketBase, expr: string, params: Record<string, str
 const rowOfPage = (pb: PocketBase, userId: string, pageId: string) =>
 	firstRow(pb, 'user = {:u} && status_page = {:p}', { u: userId, p: pageId });
 
+type DomainRow = {
+	id: string;
+	hostname?: string;
+	cf_id?: string;
+	live?: boolean;
+	checked?: number;
+};
+
+const isActive = (h: Hostname | null) => h?.status === 'active' && h.ssl?.status === 'active';
+
+/**
+ * Store what Cloudflare just said about a hostname, and return whether it is live.
+ * No answer keeps the old state; the time is noted anyway, so an outage does not
+ * put a Cloudflare call in front of every visit.
+ */
+async function record(service: PocketBase, row: DomainRow, found: CfAnswer<Hostname>) {
+	const known = found.ok || found.status === 404;
+	const live = known ? found.ok && isActive(found.result) : !!row.live;
+	try {
+		await service.collection('custom_domains').update(row.id, { live, checked: Date.now() });
+	} catch (err) {
+		console.error('custom domain: could not record its state', (err as Error)?.message);
+	}
+	return live;
+}
+
+/** How long a stored state is trusted before Cloudflare is asked again. */
+const RECHECK_MS = 5 * 60_000;
+
+/**
+ * Whether /s/<slug> may send visitors to this domain (#773). A domain can stop
+ * working without its owner ever opening the editor, so the answer expires.
+ */
+async function isLive(service: PocketBase, row: DomainRow) {
+	if (Date.now() - (row.checked ?? 0) < RECHECK_MS) return !!row.live;
+	return record(service, row, await cf<Hostname>('GET', `/${row.cf_id}`));
+}
+
+/** The domain a page is served at, or null while it has none that answers. */
+export async function liveDomainOf(service: PocketBase, pageId: string): Promise<string | null> {
+	const row = await firstRow(service, "status_page = {:p} && cf_id != ''", { p: pageId });
+	return row && (await isLive(service, row)) ? String(row.hostname) : null;
+}
+
+/** The same, for each of a user's pages: page id to hostname. */
+export async function liveDomains(
+	service: PocketBase,
+	userId: string
+): Promise<Record<string, string>> {
+	const rows = await service.collection('custom_domains').getFullList({
+		filter: service.filter("user = {:u} && cf_id != ''", { u: userId })
+	});
+	const found = await Promise.all(
+		rows.map(async (r) =>
+			(await isLive(service, r)) ? [String(r.status_page), String(r.hostname)] : null
+		)
+	);
+	return Object.fromEntries(found.filter((e) => e !== null));
+}
+
 /** The page's domain and where it stands, or null when it has none. */
 export async function getDomain(
 	service: PocketBase,
@@ -121,10 +181,12 @@ export async function getDomain(
 	}
 	const found = await cf<Hostname>('GET', `/${row.cf_id}`);
 	const h = found.result;
+	await record(service, row, found);
+	const live = found.ok && isActive(h);
 	return {
 		hostname,
 		proof: null,
-		live: found.ok && h?.status === 'active' && h.ssl?.status === 'active',
+		live,
 		problems: [
 			...(h?.verification_errors ?? []),
 			...(h?.ssl?.validation_errors ?? []).map((e) => e.message ?? '').filter(Boolean)

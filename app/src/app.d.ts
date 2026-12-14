@@ -6,6 +6,8 @@ declare global {
 
 		type PocketBase = import('pocketbase').default;
 		interface Locals {
+			/** Set while rendering a status page: its own theme (#773). */
+			pageTheme?: import('#lib/page-theme.js').PageTheme;
 			pb?: PocketBase;
 			user?: PocketBase['authStore']['record'];
 			// Opaque anonymous "try it" session token (#269); '' when signed out and no trial started.

@@ -152,7 +152,9 @@
 	<footer class="sp-foot">
 		<span>Updated {updated}</span>
 		{#if p.poweredBy}
-			<span>Powered by <a href="https://nabz.sh/">nabz</a>, uptime monitoring</span>
+			<span>
+				Powered by <a href="https://nabz.sh/" data-sveltekit-reload>nabz</a>, uptime monitoring
+			</span>
 		{/if}
 	</footer>
 </div>

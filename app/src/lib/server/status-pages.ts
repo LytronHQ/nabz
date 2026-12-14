@@ -1,4 +1,5 @@
 import type PocketBase from 'pocketbase';
+import { pageTheme, type PageTheme } from '#lib/page-theme.js';
 import { getAvailabilityOverview } from '#lib/server/availability.js';
 import { getAccountPlan } from '#lib/server/plan.js';
 import { statusPageLimitMessage } from '#lib/plans.js';
@@ -20,6 +21,7 @@ export type StatusPageInput = {
 	slug: string;
 	description: string;
 	monitors: string[];
+	theme: PageTheme;
 };
 
 /** Field errors for the manage form, keyed by field name; empty when valid. */
@@ -55,7 +57,8 @@ export function readStatusPageForm(form: FormData): StatusPageInput {
 			.trim()
 			.toLowerCase(),
 		description: String(form.get('description') ?? '').trim(),
-		monitors: [...new Set(form.getAll('monitors').map(String).filter(Boolean))]
+		monitors: [...new Set(form.getAll('monitors').map(String).filter(Boolean))],
+		theme: pageTheme(form.get('theme'))
 	};
 }
 
@@ -99,6 +102,7 @@ export type PublicStatusPage = {
 	incidents: { monitor: string; startedAt: string; resolvedAt: string | null }[];
 	poweredBy: boolean;
 	generatedAt: number;
+	theme: PageTheme;
 };
 
 function stateOf(m: Record<string, unknown>): PublicMonitorState {
@@ -200,7 +204,8 @@ export async function loadPublicStatusPage(
 		monitors,
 		incidents,
 		poweredBy: plan.statusPageFooter,
-		generatedAt: now.getTime()
+		generatedAt: now.getTime(),
+		theme: pageTheme(page.theme)
 	};
 }
 
@@ -242,6 +247,7 @@ export async function saveStatusPage(
 		title: input.title,
 		slug: input.slug,
 		description: input.description,
+		theme: input.theme,
 		monitors,
 		user: user.id
 	};
