@@ -1,5 +1,5 @@
 // The billing routes' gates (#681): what a deployment without Stripe, a partly
-// configured one, and one with Pro not on sale answer. The rules themselves are
+// configured one answer. The rules themselves are
 // in lib/server/billing/*.test.ts; the real PocketBase path runs in e2e.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHmac } from 'node:crypto';
@@ -47,7 +47,7 @@ const { POST: webhook } = await import('./webhook/+server');
 const { POST: checkout } = await import('./checkout/+server');
 const { POST: portal } = await import('./portal/+server');
 const { POST: lapse } = await import('../../internal/plan-lapse/+server');
-const { onPreviewList, canOfferPro } = await import('#lib/server/billing/index.js');
+const { onPreviewList, accountBilling, canOfferPro } = await import('#lib/server/billing/index.js');
 
 function configure() {
 	Object.assign(env, {
@@ -155,11 +155,6 @@ describe('checkout', () => {
 			request: form(fields),
 			url: new URL('https://nabz.example/api/billing/checkout')
 		} as never);
-
-	it('sells nothing while Pro is not on sale, even with Stripe configured', async () => {
-		configure();
-		expect(await redirectOf(call(user()))).toBe('/account?billing=unavailable#plan');
-	});
 
 	it('refuses without Stripe, even for an address on the preview list', async () => {
 		env.BILLING_PREVIEW_EMAILS = 'someone@example.com';
@@ -336,12 +331,27 @@ describe('who is offered Pro', () => {
 		expect(onPreviewList('', '@example.com')).toBe(false);
 	});
 
-	it('nobody while PRO_ON_SALE is false and the list is empty, as in production', () => {
+	it('every account on the hosted service, without a preview list', () => {
 		configure();
-		expect(canOfferPro(user())).toBe(false);
-		env.BILLING_PREVIEW_EMAILS = 'someone@example.com';
 		expect(canOfferPro(user())).toBe(true);
+		expect(canOfferPro(null)).toBe(false);
 		env.HOSTED_PLANS = '';
 		expect(canOfferPro(user())).toBe(false);
+	});
+});
+
+// The button must not be shown where checkout would refuse it (`already-pro`).
+describe('what /account offers', () => {
+	const pbWith = (row: object | null) =>
+		({
+			filter: () => '',
+			collection: () => ({ getList: async () => ({ items: row ? [row] : [] }) })
+		}) as never;
+
+	it('nothing to buy for an account an admin put on Pro', async () => {
+		configure();
+		const row = { plan: 'pro', status: 'active', source: 'admin' };
+		expect((await accountBilling(pbWith(row), user(), null))?.offer ?? false).toBe(false);
+		expect((await accountBilling(pbWith(null), user(), null))?.offer).toBe(true);
 	});
 });

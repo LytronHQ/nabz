@@ -3,8 +3,7 @@
 Know when your site or service is down, checked from as many places as you run it
 in, and give your users a status page. Open source under the [AGPL-3.0](LICENSE):
 run it yourself with no plan limits, or use the hosted [nabz.sh](https://nabz.sh)
-(free for 10 monitors checked every 5 minutes; Pro, at $9 a month, is
-not on sale yet, see [pricing](https://nabz.sh/pricing)). More in [License & hosting](#license--hosting).
+(free for 10 monitors checked every 5 minutes; Pro is $9 a month, see [pricing](https://nabz.sh/pricing)). More in [License & hosting](#license--hosting).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png">
@@ -246,6 +245,5 @@ Practically, for the common cases:
   is the case it deliberately does not allow.
 
 **Hosted at [nabz.sh](https://nabz.sh)** for people who would rather not run it: the
-same software, operated for you, on a Free plan, with a paid Pro plan not on sale yet
-([pricing](https://nabz.sh/pricing)). Running it yourself costs nothing and has no
+same software, operated for you, on a Free plan, with a paid Pro plan ([pricing](https://nabz.sh/pricing)). Running it yourself costs nothing and has no
 plan limits — the hosted offering sells the operating, not the features.

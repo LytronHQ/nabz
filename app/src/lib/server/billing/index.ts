@@ -10,7 +10,7 @@ import {
 	STRIPE_SECRET_KEY,
 	STRIPE_WEBHOOK_SECRET
 } from '$app/env/private';
-import { GRACE_DAYS, PRO_ON_SALE, parseTime } from '#lib/plans.js';
+import { GRACE_DAYS, PRO_ON_SALE, parseTime, resolvePlan } from '#lib/plans.js';
 import { hostedPlans } from '#lib/server/plan.js';
 import type { BillingStore, MonitorRow, SubscriptionRow, SubscriptionWrite } from './apply.js';
 import {
@@ -58,8 +58,7 @@ export function onPreviewList(
 /**
  * Whether this account may be offered Pro: billing configured, plans on (nabz's
  * own hosted service), and either Pro is on sale or the account is on the
- * preview list. While PRO_ON_SALE is false and the list is empty, as in
- * production today, nobody sees a Subscribe button and checkout refuses.
+ * preview list (which matters only while PRO_ON_SALE is false).
  */
 export function canOfferPro(
 	user: { id: string; email?: string | null } | null | undefined
@@ -67,6 +66,15 @@ export function canOfferPro(
 	if (!user || !hostedPlans()) return false;
 	if (currentBilling().state !== 'on') return false;
 	return PRO_ON_SALE || onPreviewList(user.email);
+}
+
+/**
+ * On Pro without paying (from before the launch, or set by an admin): there is
+ * nothing to sell, so /account hides Subscribe where checkout would refuse it.
+ */
+export function proAtNoCharge(row: SubscriptionRow | null, created?: string): boolean {
+	const { plan, reason } = resolvePlan(row, created);
+	return plan.id === 'pro' && (reason === 'launch' || row?.source === 'admin');
 }
 
 /** The BillingStore over PocketBase, as the web's service account. */
@@ -203,7 +211,7 @@ const iso = (v: string | null | undefined) => {
  */
 export async function accountBilling(
 	pb: PocketBase,
-	user: { id: string; email?: string | null },
+	user: { id: string; email?: string | null; created?: string },
 	outcome: string | null,
 	fetcher?: Fetcher
 ): Promise<AccountBilling | null> {
@@ -216,7 +224,7 @@ export async function accountBilling(
 		.catch(() => null);
 	const fromStripe = row?.source === 'stripe';
 	const customer = row?.stripe_customer_id || null;
-	const offer = canOfferPro(user);
+	const offer = canOfferPro(user) && !proAtNoCharge(row, user.created);
 	if (!offer && !customer) return null;
 
 	let status: AccountBilling['status'] = 'none';

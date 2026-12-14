@@ -30,8 +30,8 @@
 			</dd>
 			<dt>Who takes the payment?</dt>
 			<dd>
-				Stripe, as merchant of record, once Pro is on sale. Stripe charges the price shown, handles
-				the tax and sends the invoice. See the <a href={resolve('/terms')}>terms</a> and the
+				Stripe, as merchant of record. Stripe charges the price shown, handles the tax and sends the
+				invoice. See the <a href={resolve('/terms')}>terms</a> and the
 				<a href={resolve('/refunds')}>refund policy</a>.
 			</dd>
 			<dt>Can I cancel any time?</dt>

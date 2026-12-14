@@ -15,8 +15,8 @@ Subscribe button, checkout sends people back with "unavailable", the webhook ans
 503, `/api/health` says `"billing":"off"`.
 Setting only some of them fails `deploy-web` before anything is deployed.
 
-Even with billing on, nobody can buy Pro while `PRO_ON_SALE` (`app/src/lib/plans.ts`)
-is false, except the addresses in the `BILLING_PREVIEW_EMAILS` variable. That is how
+Pro has been on sale since v0.15.0. Even with billing on, nobody can buy Pro while
+`PRO_ON_SALE` (`app/src/lib/plans.ts`) is false, except the addresses in the `BILLING_PREVIEW_EMAILS` variable. That is how
 the owner tests a real purchase in production before opening it to everyone.
 
 ## 0. Before you start

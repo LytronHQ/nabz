@@ -4,12 +4,7 @@
 	import { PLANS, formatHistory } from '#lib/plans.js';
 </script>
 
-<LegalPage title="Refund Policy" lastUpdated="2026-11-03">
-	<p>
-		<strong>Pro is not on sale yet.</strong> Until it is, nobody is charged, so there is nothing to refund.
-		This page says how refunds will work once it is.
-	</p>
-
+<LegalPage title="Refund Policy" lastUpdated="2026-12-14">
 	<h2>Who you are buying from</h2>
 	<p>
 		<strong>Stripe is the merchant of record and the seller.</strong> When you subscribe to nabz Pro,
