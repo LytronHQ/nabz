@@ -2,6 +2,12 @@
 
 Notable changes to nabz. Newest first.
 
+## v0.16.1
+
+_2026-12-14_
+
+- **Only your status page on your domain** — a status page on your own domain no longer also serves nabz's icons and app manifest.
+
 ## v0.16.0
 
 _2026-12-14_

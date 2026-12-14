@@ -91,8 +91,26 @@ function checkInRequest(request) {
 	return new Request(request, { headers });
 }
 
+// A customer's status page domain serves that page and what it is drawn with
+// (#765). The adapter answers static files before any hook runs, so the app
+// manifest (start_url /dashboard) and the icons were served on their domain.
+// The same files matter on nothing else, so this decides by name alone: nabz.sh
+// and www are ours, any deeper name that reaches this Worker is a customer's.
+function foreignFile(request, env) {
+	if (!env.CF_SAAS_ZONE_ID) return false; // no custom domains here
+	const { hostname, pathname } = new URL(request.url);
+	const own = new URL(env.WEB_URL || 'https://nabz.sh').hostname;
+	if (hostname.split('.').length < 3 || /^[\\d.]+$/.test(hostname) || hostname === 'www.' + own) {
+		return false;
+	}
+	return !(pathname === '/' || pathname.startsWith('/_app/immutable/') || pathname.startsWith('/fonts/'));
+}
+
 export default {
-	fetch: (request, env, ctx) => worker.fetch(checkInRequest(request), env, ctx),
+	fetch: (request, env, ctx) =>
+		foreignFile(request, env)
+			? new Response('Not found', { status: 404 })
+			: worker.fetch(checkInRequest(request), env, ctx),
 
 	// Path-liveness beat. Deliberately goes through fetch() rather than talking to
 	// PocketBase directly: the point is to prove the REAL check-in path works, so

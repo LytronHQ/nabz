@@ -179,6 +179,35 @@ export default { fetch: async (request) => { calls.push(request); return new Res
 		assert.equal(stub.calls.at(-1).headers.get('origin'), null, 'origin added outside /ping/');
 	});
 
+	await check('a customer domain gets its page, styles and fonts, no other file', async () => {
+		assert.deepEqual(
+			config.assets?.run_worker_first,
+			['/*', '!/_app/immutable/*'],
+			'static files are served without the wrapper seeing them'
+		);
+		const env = { WEB_URL: 'https://nabz.sh', CF_SAAS_ZONE_ID: 'zone' };
+		const status = async (url, vars = env) => {
+			const before = stub.calls.length;
+			const res = await worker.fetch(new Request(url), vars, {});
+			return [res.status, stub.calls.length - before];
+		};
+		for (const host of ['status.example.com', 'customers.nabz.sh']) {
+			for (const path of ['/manifest.webmanifest', '/favicon.svg', '/service-worker.js'])
+				assert.deepEqual(await status(`https://${host}${path}`), [404, 0], host + path);
+		}
+		for (const path of ['/', '/fonts/a.woff2', '/_app/immutable/a.css'])
+			assert.deepEqual(await status(`https://status.example.com${path}`), [200, 1], path);
+		for (const host of ['nabz.sh', 'www.nabz.sh', 'localhost', '127.0.0.1'])
+			assert.deepEqual(await status(`https://${host}/manifest.webmanifest`), [200, 1], host);
+		// Self-hosted and staging have no custom domains: any name is the app.
+		assert.deepEqual(
+			await status('https://up.example.com/manifest.webmanifest', {
+				WEB_URL: 'https://up.example.com'
+			}),
+			[200, 1]
+		);
+	});
+
 	await check('scheduled() posts the liveness beat to /internal/liveness', async () => {
 		assert.equal(typeof worker.scheduled, 'function', 'no scheduled handler');
 		stub.calls.length = 0;
@@ -201,7 +230,7 @@ export default { fetch: async (request) => { calls.push(request); return new Res
 	rmSync(dir, { recursive: true, force: true });
 }
 
-const EXPECTED_CHECKS = 8;
+const EXPECTED_CHECKS = 9;
 if (process.exitCode) {
 	console.error(`check-worker: FAILED (${checks}/${EXPECTED_CHECKS} passed)`);
 } else if (checks !== EXPECTED_CHECKS) {
